@@ -254,7 +254,7 @@ function PdfMiniReader({ resource }) {
   }
 
   return (
-    <div ref={containerRef} className="relative flex flex-col flex-1 min-h-0">
+    <div ref={containerRef} data-tour="mini-reader" className="relative flex flex-col flex-1 min-h-0">
       <ReaderSettingsPanel onZoomIn={zoomIn} onZoomOut={zoomOut} containerRef={containerRef} />
       <div className="flex-1 overflow-auto px-3 py-2 flex justify-center">
         <canvas ref={canvasRef} className="rounded shadow" />
@@ -265,10 +265,11 @@ function PdfMiniReader({ resource }) {
           disabled={currentPage <= 1}
           className="w-8 h-8 flex-none rounded-full flex items-center justify-center disabled:opacity-30 hover:bg-surface-container-high border border-outline bg-surface-container text-on-surface"
           aria-label="Previous page"
+          data-tour="mini-prev"
         >
           <span className="material-symbols-outlined text-[18px]">chevron_left</span>
         </button>
-        <div className="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div data-tour="mini-strip" className="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar">
           {Array.from({ length: numPages }, (_, i) => (
             <button
               key={i}
@@ -597,6 +598,7 @@ function SidebarReader() {
   return (
     <div className="relative flex flex-col h-full">
       <button
+        data-tour="mini-close"
         onClick={closeResource}
         className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-surface-container border border-outline shadow-lg hover:bg-surface-container-high text-on-surface"
         aria-label="Close"

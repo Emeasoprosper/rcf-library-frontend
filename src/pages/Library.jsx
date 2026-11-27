@@ -126,7 +126,7 @@ function Library() {
             headerHidden ? 'top-0' : 'top-[68px]'
           }`}
         >
-          <div className="relative mb-stack-sm">
+          <div data-tour="lib-search" className="relative mb-stack-sm">
             <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
               search
             </span>
@@ -143,7 +143,7 @@ function Library() {
           </div>
 
           <div className="relative">
-            <div className="flex gap-stack-sm overflow-x-auto no-scrollbar snap-x snap-mandatory [mask-image:linear-gradient(to_right,black_92%,transparent)]">
+            <div data-tour="lib-tabs" className="flex gap-stack-sm overflow-x-auto no-scrollbar snap-x snap-mandatory [mask-image:linear-gradient(to_right,black_92%,transparent)]">
               {tabs.map((tab) => (
                 <button
                   key={tab.label}
@@ -188,7 +188,7 @@ function Library() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter">
+        <div data-tour="lib-grid" className="grid grid-cols-2 sm:grid-cols-3 gap-gutter">
           {items.map((item) => (
             <ResourceCard
               key={item.id}

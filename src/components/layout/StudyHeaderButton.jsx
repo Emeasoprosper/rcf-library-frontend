@@ -31,6 +31,7 @@ function StudyHeaderButton({ className = '' }) {
       <button
         onClick={() => navigate('/reading-space')}
         aria-label="Open Reading Space"
+        data-tour="study-button"
         className="relative flex items-center gap-2 h-10 pl-3 pr-4 rounded-full bg-orange-500 text-white font-label-md text-label-md shadow-lg shadow-orange-500/30 active:scale-95 transition-transform"
       >
         <span className="shb-wave pointer-events-none absolute inset-0 rounded-full bg-orange-500 motion-reduce:hidden" />

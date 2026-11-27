@@ -521,7 +521,7 @@ function Search() {
       <TopAppBar title="Search" />
 
       <main className="pb-24 pt-[80px] md:pt-24 px-margin-mobile md:pt-24 md:pb-12">
-        <div ref={searchBarRef} className="relative mt-stack-md mb-stack-lg">
+        <div ref={searchBarRef} data-tour="search-input" className="relative mt-stack-md mb-stack-lg">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
             search
           </span>
@@ -744,7 +744,7 @@ function Search() {
             )}
 
             <section>
-              <h2 className="text-[22px] md:text-[24px] font-bold text-on-surface leading-tight mb-3" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+              <h2 data-tour="search-browse" className="text-[22px] md:text-[24px] font-bold text-on-surface leading-tight mb-3" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
                 Browse the shelves
               </h2>
               {realCategories.length > 0 ? (

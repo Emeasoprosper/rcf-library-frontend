@@ -1013,7 +1013,7 @@ function ResourceReader() {
               className="w-full accent-primary"
             />
             <div className="flex items-center justify-between text-white">
-              <div className="flex items-center gap-3">
+              <div data-tour="video-controls" className="flex items-center gap-3">
                 <button onClick={() => skip(-10)} aria-label="Back 10 seconds" className="hover:opacity-70 transition-opacity">
                   <span className="material-symbols-outlined">replay_10</span>
                 </button>
@@ -1028,7 +1028,7 @@ function ResourceReader() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-white/10 backdrop-blur rounded-full px-1 py-1">
+              <div data-tour="video-extras" className="flex items-center gap-1 bg-white/10 backdrop-blur rounded-full px-1 py-1">
                 <button
                   onClick={cycleSpeed}
                   className="text-xs font-semibold px-2.5 py-1.5 rounded-full hover:bg-white/15 transition-colors"
@@ -1118,6 +1118,7 @@ function ResourceReader() {
             disabled={downloading || downloaded || !isOnline}
             className="disabled:opacity-60"
             aria-label="Download for offline"
+            data-tour="audio-download"
           >
             <span className="material-symbols-outlined text-on-surface">
               {downloading ? 'progress_activity' : downloaded ? 'download_done' : 'download'}
@@ -1155,7 +1156,7 @@ function ResourceReader() {
             </p>
           </div>
 
-          <div className="w-full flex-shrink-0">
+          <div data-tour="audio-seek" className="w-full flex-shrink-0">
             {waveformPeaks ? (
               <div
                 ref={waveformRef}
@@ -1190,7 +1191,7 @@ function ResourceReader() {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-6 flex-shrink-0">
+          <div data-tour="audio-controls" className="flex items-center justify-center gap-6 flex-shrink-0">
             <button onClick={() => skip(-10)} aria-label="Back 10 seconds" className="text-on-surface-variant hover:text-on-surface">
               <span className="material-symbols-outlined text-3xl">replay_10</span>
             </button>
@@ -1211,7 +1212,7 @@ function ResourceReader() {
             </button>
           </div>
 
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div data-tour="audio-extras" className="flex items-center gap-3 flex-shrink-0">
             <button
               onClick={cycleSleepTimer}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/10 text-white/90 text-xs font-label-sm hover:bg-white/15 transition-colors"
@@ -1353,11 +1354,11 @@ function ResourceReader() {
       <div className="h-screen overflow-hidden bg-background flex flex-col">
         <NetworkBanner isOnline={isOnline} isSlow={isSlow} hasOfflineCopy={hasOfflineCopy} />
         <div className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 border-b border-outline bg-background">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 flex-shrink-0 flex items-center justify-center" aria-label="Close">
+          <button onClick={() => navigate(-1)} className="w-10 h-10 flex-shrink-0 flex items-center justify-center" aria-label="Close" data-tour="reader-close">
             <span className="material-symbols-outlined text-on-surface">close</span>
           </button>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1" data-tour="reader-title">
             <p className="font-label-md text-label-md font-semibold text-on-surface truncate">
               {resource?.title || 'Loading…'}
             </p>
@@ -1371,6 +1372,7 @@ function ResourceReader() {
             disabled={downloading || downloaded || !isOnline}
             className="w-10 h-10 flex-shrink-0 flex items-center justify-center disabled:opacity-60"
             aria-label="Download for offline"
+            data-tour="reader-download"
           >
             <span className="material-symbols-outlined text-on-surface">
               {downloading ? 'progress_activity' : downloaded ? 'download_done' : 'download'}
@@ -1420,6 +1422,7 @@ function ResourceReader() {
               onClick={() => setFilmstripOpen((v) => !v)}
               className="w-full flex items-center justify-center gap-1 py-1.5 text-on-surface-variant hover:text-on-surface transition-colors"
               aria-label={filmstripOpen ? 'Hide page strip' : 'Show page strip'}
+              data-tour="reader-strip-toggle"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {filmstripOpen ? 'keyboard_arrow_down' : 'keyboard_arrow_up'}
@@ -1431,7 +1434,7 @@ function ResourceReader() {
 
             {filmstripOpen && (
               <>
-                <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 py-3">
+                <div data-tour="reader-strip" className="flex gap-2 overflow-x-auto no-scrollbar px-3 py-3">
                   {Array.from({ length: numPages }, (_, i) => (
                     <button
                       key={i}
@@ -1454,7 +1457,7 @@ function ResourceReader() {
                     </button>
                   ))}
                 </div>
-                <form onSubmit={handlePageJumpSubmit} className="flex items-center justify-between gap-3 px-4 pb-3">
+                <form data-tour="reader-jump" onSubmit={handlePageJumpSubmit} className="flex items-center justify-between gap-3 px-4 pb-3">
                   <div className="flex items-center gap-2">
                     <input
                       type="number"

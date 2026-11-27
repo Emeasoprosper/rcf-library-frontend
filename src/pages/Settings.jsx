@@ -5,7 +5,6 @@ import BottomNav from '../components/layout/BottomNav'
 import ToggleSwitch from '../components/ui/ToggleSwitch'
 import { useAuth } from '../contexts/AuthContext'
 import { authApi } from '../services/api'
-import { TOUR_FORCE_START_KEY } from '../contexts/TourContext'
 import { openFeedback } from '../lib/feedbackMoments'
 
 import { useLanguage, AVAILABLE_LANGUAGES } from '../contexts/LanguageContext'
@@ -67,15 +66,6 @@ function Settings() {
 
   const toggleSection = (key) => {
     setOpenSection(openSection === key ? null : key)
-  }
-
-  const replayTutorial = () => {
-    try {
-      sessionStorage.setItem(TOUR_FORCE_START_KEY, '1')
-    } catch {
-      // ignore — worst case the tour just doesn't force-start
-    }
-    navigate('/home')
   }
 
   const saveProfile = async () => {
@@ -362,11 +352,11 @@ function Settings() {
             </button>
 
             <button
-              onClick={replayTutorial}
+              onClick={() => navigate('/help/getting-started')}
               className="flex items-center gap-4 p-stack-md rounded-xl bg-surface-container border border-outline text-left"
             >
-              <span className="material-symbols-outlined text-on-surface-variant">replay</span>
-              <span className="font-body-md text-body-md text-on-surface flex-grow">Replay Tutorial</span>
+              <span className="material-symbols-outlined text-on-surface-variant">help</span>
+              <span className="font-body-md text-body-md text-on-surface flex-grow">App guide</span>
               <span className="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
             </button>
 

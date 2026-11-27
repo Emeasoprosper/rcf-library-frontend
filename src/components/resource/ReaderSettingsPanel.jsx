@@ -73,6 +73,7 @@ function ReaderSettingsPanel({ onZoomIn, onZoomOut, onRotate, readingMode, onTog
     return (
       <button
         ref={panelRef}
+        data-tour="reader-tools"
         type="button"
         onPointerDown={startDrag}
         onClick={() => { if (!movedRef.current) setCollapsed(false) }}
@@ -100,7 +101,7 @@ function ReaderSettingsPanel({ onZoomIn, onZoomOut, onRotate, readingMode, onTog
   ].filter(Boolean)
 
   return (
-    <div ref={panelRef} style={style} className={`${shell} rcf-drip-open w-11 rounded-full flex flex-col items-center py-1`}>
+    <div ref={panelRef} data-tour="reader-tools" style={style} className={`${shell} rcf-drip-open w-11 rounded-full flex flex-col items-center py-1`}>
       <div
         onPointerDown={startDrag}
         className="w-full h-6 flex items-center justify-center cursor-grab active:cursor-grabbing text-slate-400"
@@ -114,6 +115,7 @@ function ReaderSettingsPanel({ onZoomIn, onZoomOut, onRotate, readingMode, onTog
           {i > 0 && <span className="block w-5 h-px bg-slate-900/10" />}
           <button
             type="button"
+            data-tour={item.key === 'close' ? 'reader-close-tools' : `reader-${item.key}`}
             onClick={item.onClick}
             className={`w-9 h-9 my-0.5 rounded-full flex items-center justify-center transition-colors hover:bg-slate-100 active:bg-slate-200 ${item.key === 'close' ? 'text-slate-400' : ''}`}
             aria-label={item.label}

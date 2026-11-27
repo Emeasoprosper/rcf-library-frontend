@@ -125,7 +125,7 @@ function ReadingSpace() {
 
         {loading && <LibraryLoader size={120} fullScreen />}
 
-        <section className="grid grid-cols-3 gap-gutter mb-stack-lg">
+        <section data-tour="space-links" className="grid grid-cols-3 gap-gutter mb-stack-lg">
           {[
             { to: '/reading-space/saved', icon: 'bookmarks', label: 'Saved material' },
             { to: '/reading-space/notes', icon: 'edit_note', label: 'My notes' },
@@ -144,7 +144,7 @@ function ReadingSpace() {
 
         {!loading && (
           <>
-            <section className="mb-stack-lg">
+            <section data-tour="space-week" className="mb-stack-lg">
               <h2 className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-stack-sm">
                 This week
               </h2>
@@ -187,6 +187,7 @@ function ReadingSpace() {
                   Reading plan
                 </h2>
                 <button
+                  data-tour="space-plan"
                   onClick={() => setShowForm((v) => !v)}
                   className="flex items-center gap-1 px-3 h-9 rounded-full bg-primary text-on-primary font-label-md text-label-md active:scale-95 transition-transform"
                 >

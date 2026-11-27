@@ -109,7 +109,7 @@ function Profile() {
           )}
         </section>
 
-        <section className="flex flex-col gap-1 mb-stack-lg">
+        <section data-tour="profile-menu" className="flex flex-col gap-1 mb-stack-lg">
           {isAdmin && (
             <button
               onClick={() => navigate('/admin')}
@@ -135,6 +135,7 @@ function Profile() {
           {menuItems.map((item) => (
             <button
               key={item.label}
+              data-tour={`profile-${item.to.slice(1)}`}
               onClick={() => navigate(item.to)}
               className="flex items-center gap-4 py-stack-sm rounded-lg hover:bg-surface-container-high transition-colors"
             >

@@ -4,7 +4,7 @@ import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 
 const quickLinks = [
-  { icon: 'rocket_launch', title: 'Getting Started Guide', to: '/help/getting-started' },
+  { icon: 'explore', title: 'App guide', to: '/help/getting-started' },
   { icon: 'gavel', title: 'Licensing & Usage', to: '/help/licensing' },
   { icon: 'format_quote', title: 'Citation Tools', to: '/help/citation-tools' },
 ]

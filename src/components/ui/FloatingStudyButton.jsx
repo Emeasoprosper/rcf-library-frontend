@@ -94,6 +94,7 @@ function FloatingStudyButton() {
   return (
     <button
       aria-label="Open Reading Space"
+      data-tour="study-button"
       style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

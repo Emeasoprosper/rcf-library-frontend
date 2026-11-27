@@ -47,7 +47,7 @@ function Achievements() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <StreakCard streak={data.streak} week={data.week} />
-              <div className="rounded-[22px] p-4 bg-surface-container border border-outline">
+              <div data-tour="ach-goal" className="rounded-[22px] p-4 bg-surface-container border border-outline">
                 <div className="flex items-center gap-3">
                   <div className="relative text-on-surface">
                     <GoalRing done={data.week.done} goal={data.week.goal} />
@@ -95,7 +95,7 @@ function Achievements() {
             </div>
 
             <section>
-              <h2 className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-stack-sm">Badges</h2>
+              <h2 className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-stack-sm" data-tour="ach-badges">Badges</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 rounded-[22px] p-4 bg-surface-container border border-outline">
                 {[...data.badges].sort((a, b) => Number(b.earned) - Number(a.earned)).map((b) => (
                   <BadgeTile key={b.key} badge={b} size="lg" />

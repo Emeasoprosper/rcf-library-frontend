@@ -19,7 +19,6 @@ import { getMediaKind } from '../lib/mediaKind'
 import { extractAccentColorMixedWithBlack } from '../lib/extractAccentColor'
 import { shuffle } from '../lib/shuffle'
 import { getDismissedNewsIds, addDismissedNewsId } from '../lib/dismissedNews'
-import { useTour } from '../contexts/TourContext'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
 
@@ -143,7 +142,6 @@ function ContinueCard({ item, kind, progressLabel, onClick }) {
 function Home() {
   const navigate = useNavigate()
   const headerHidden = useScrollDirection()
-  const { startTour, hasCompletedTour, shouldForceStart } = useTour()
   const isDesktop = useIsDesktopViewport()
   const { openResource } = useActiveResource()
 
@@ -270,15 +268,6 @@ function Home() {
     load()
     return () => { cancelled = true }
   }, [])
-
-  useEffect(() => {
-    if (loading) return
-
-    const forced = shouldForceStart()
-    if (!forced && hasCompletedTour()) return
-    const timer = setTimeout(() => startTour(), 600)
-    return () => clearTimeout(timer)
-  }, [loading, hasCompletedTour, shouldForceStart, startTour])
 
   function handleDismissPopup() {
     if (popupNews) {

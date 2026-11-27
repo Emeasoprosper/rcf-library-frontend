@@ -154,6 +154,7 @@ function Contribute() {
 
         <section className="px-margin-mobile grid grid-cols-1 gap-gutter">
           <button
+            data-tour="contrib-request"
             onClick={(e) => rippleThenNavigate(e, () => navigate('/contribute/request'))}
             style={{ ...requestGradient, ...smoothClipStyle }}
             className="border border-outline p-stack-md rounded-2xl text-left flex flex-col justify-between h-40 relative overflow-hidden isolate active:scale-[0.98] transition-transform"
@@ -173,6 +174,7 @@ function Contribute() {
 
           <div className="grid grid-cols-2 gap-gutter">
             <button
+              data-tour="contrib-headsup"
               onClick={(e) => rippleThenNavigate(e, () => navigate('/contribute/heads-up'))}
               style={{ ...headsUpGradient, ...smoothClipStyle }}
               className="border border-outline p-stack-md rounded-2xl text-left flex flex-col justify-end min-h-[140px] relative overflow-hidden isolate active:scale-[0.98] transition-transform"
@@ -189,6 +191,7 @@ function Contribute() {
             </button>
 
             <button
+              data-tour="contrib-submit"
               onClick={(e) => rippleThenNavigate(e, () => navigate('/contribute/submit'))}
               style={{ ...submitGradient, ...smoothClipStyle }}
               className="border border-outline p-stack-md rounded-2xl text-left flex flex-col justify-end min-h-[140px] relative overflow-hidden isolate active:scale-[0.98] transition-transform"
@@ -207,7 +210,7 @@ function Contribute() {
         </section>
 
         <section className="mt-stack-lg px-margin-mobile">
-          <div className="flex justify-between items-end mb-stack-md">
+          <div data-tour="contrib-mine" className="flex justify-between items-end mb-stack-md">
             <h3 className="font-headline-md text-headline-md text-on-surface">My Contributions</h3>
             {myUploads.length > 0 && (
               <button onClick={() => navigate('/contributions')} className="text-label-md font-label-md text-primary">

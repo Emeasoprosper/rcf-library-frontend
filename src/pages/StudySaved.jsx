@@ -92,7 +92,7 @@ function StudySaved() {
       <TopAppBar title="Saved material" showBack />
 
       <main className="pb-24 pt-[80px] md:pt-36 md:max-w-4xl md:mx-auto px-margin-mobile">
-        <section className="relative overflow-hidden rounded-2xl border border-outline bg-gradient-to-br from-orange-500/15 via-surface-container to-surface-container p-5 mb-stack-md">
+        <section data-tour="saved-head" className="relative overflow-hidden rounded-2xl border border-outline bg-gradient-to-br from-orange-500/15 via-surface-container to-surface-container p-5 mb-stack-md">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 className="font-headline-md text-headline-md font-display text-on-surface">Your study shelf</h1>
@@ -209,7 +209,7 @@ function StudySaved() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 px-4 pb-4">
+                <div data-tour="saved-actions" className="grid grid-cols-3 gap-2 px-4 pb-4">
                   <Link
                     to={`/resources/${item.id}/read`}
                     className="min-w-0 flex flex-col items-center justify-center gap-0.5 h-14 rounded-xl bg-surface-container-low border border-outline text-[13px] font-medium leading-none text-on-surface active:scale-95 transition-transform"

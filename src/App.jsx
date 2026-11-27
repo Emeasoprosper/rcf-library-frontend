@@ -12,7 +12,7 @@ import { NotificationsModalProvider } from './contexts/NotificationsModalContext
 import { HeaderAmbientProvider } from './contexts/HeaderAmbientContext'
 import { TourProvider } from './contexts/TourContext'
 import { LanguageProvider } from './contexts/LanguageContext'
-import SpotlightTour from './components/tour/SpotlightTour'
+import GuideRunner from './components/tour/GuideRunner'
 import MissingDetailsPrompt from './components/ui/MissingDetailsPrompt'
 import BirthdayCelebration from './components/ui/BirthdayCelebration'
 import NewMonthCelebration from './components/ui/NewMonthCelebration'
@@ -53,7 +53,7 @@ function App() {
             {!standalone && <RightSidebarPanel />}
             {!standalone && <InstallPrompt />}
             <ApkUpdateBanner />
-            <SpotlightTour />
+            {!standalone && <GuideRunner />}
             <MissingDetailsPrompt />
             <BirthdayCelebration />
             <NewMonthCelebration />

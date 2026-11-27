@@ -324,6 +324,7 @@ function ResourceDetail() {
 
         <div className="absolute top-6 right-4 flex items-center gap-2">
           <button
+            data-tour="book-share"
             onClick={handleShare}
             disabled={sharing}
             className="w-10 h-10 rounded-full bg-black/40 backdrop-blur flex items-center justify-center disabled:opacity-60"
@@ -334,6 +335,7 @@ function ResourceDetail() {
             </span>
           </button>
           <button
+            data-tour="book-save"
             onClick={handleToggleSave}
             disabled={savingBookmark}
             className="relative w-10 h-10 rounded-full bg-black/40 backdrop-blur flex items-center justify-center disabled:opacity-60"
@@ -408,6 +410,7 @@ function ResourceDetail() {
 
       <div className="fixed bottom-0 md:left-[var(--sb-left)] md:w-[var(--sb-w-md)] lg:w-[var(--sb-w-lg)] md:left-80 md:w-[calc(100%-20rem)] lg:w-[calc(100%-40rem)] left-0 right-0 md:left-80 lg:right-80 z-30 px-margin-mobile py-4 bg-background border-t border-outline flex gap-3">
         <button
+          data-tour="book-read"
           onClick={handleReadClick}
           className="flex-1 h-14 rounded-full bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2"
         >
@@ -415,6 +418,7 @@ function ResourceDetail() {
           {action.label}
         </button>
         <button
+          data-tour="book-download"
           onClick={handleDownload}
           disabled={downloading || downloaded}
           className="relative w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center"
