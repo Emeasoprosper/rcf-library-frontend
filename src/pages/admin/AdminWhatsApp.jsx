@@ -205,7 +205,7 @@ function AdminWhatsApp() {
   if (user && user.role !== 'superadmin') return <Navigate to="/admin" replace />
 
   const handleRelink = async () => {
-    if (!window.confirm('Disconnect Bro Paul and show a new QR code? You can scan it again with the same phone or link a different number.')) return
+    if (!window.confirm('Request a new QR code? If Bro Paul is connected, this will disconnect him until you scan the code again.')) return
     setRelinking(true)
     try {
       await adminApi.relinkWhatsappBot()
@@ -349,13 +349,17 @@ function AdminWhatsApp() {
             <p className="font-label-sm text-label-sm text-primary mt-3">New QR requested. It will appear here in a few seconds…</p>
           )}
 
-          {data?.state === 'online' && (
+          {(data?.state === 'online' || data?.state === 'connecting') && (
             <button
               onClick={handleRelink}
               disabled={relinking || data.relinkRequested}
               className="mt-stack-md w-full py-3 rounded-lg font-label-md text-label-md bg-surface-container border border-outline text-on-surface hover:border-on-surface-variant transition-colors disabled:opacity-50"
             >
-              {relinking ? 'Requesting…' : 'Scan Bro Paul again (new QR code)'}
+              {relinking
+                ? 'Requesting…'
+                : data.state === 'connecting'
+                  ? 'Request a QR code to scan'
+                  : 'Scan Bro Paul again (new QR code)'}
             </button>
           )}
         </section>
