@@ -208,7 +208,7 @@ function AppLoader({ children }) {
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
             <span className="material-symbols-outlined text-[20px]">refresh</span>
             Try again

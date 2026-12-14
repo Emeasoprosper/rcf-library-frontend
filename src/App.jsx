@@ -27,6 +27,10 @@ import BroPaulButton from './components/ui/BroPaulButton'
 import NetworkStatusBanner from './components/ui/NetworkStatusBanner'
 import { PresenceProvider } from './contexts/PresenceContext'
 import FloatingStudyButton from './components/ui/FloatingStudyButton'
+import AmbientSanta from './components/christmas/AmbientSanta'
+import Snowfall from './components/christmas/Snowfall'
+import ThemeLaunchPopup from './components/christmas/ThemeLaunchPopup'
+import { isChristmasSeason } from './lib/season'
 import { useLocation } from 'react-router-dom'
 
 // Pages that stand alone: no header, side navs, notifications or Bro Paul
@@ -36,6 +40,8 @@ const STANDALONE_PATHS = ['/signin', '/splash', '/complete-profile']
 function App() {
   const { pathname } = useLocation()
   const standalone = STANDALONE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  // Christmas season: Santa rides instead of the owl, and snow falls.
+  const xmas = isChristmasSeason()
 
   return (
     <AppLoader>
@@ -64,7 +70,9 @@ function App() {
             {!standalone && <FeedbackPrompt />}
             {!standalone && <BroPaulButton />}
             <LeaveSiteDialog />
-            {!standalone && <AmbientOwl />}
+            {!standalone && (xmas ? <AmbientSanta /> : <AmbientOwl />)}
+            {xmas && <Snowfall />}
+            {!standalone && <ThemeLaunchPopup />}
             {!standalone && <NotificationsModal />}
             <FloatingStudyButton />
           </PresenceProvider>

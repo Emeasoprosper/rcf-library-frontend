@@ -8,9 +8,11 @@ import { authApi } from '../services/api'
 import { openFeedback } from '../lib/feedbackMoments'
 
 import { useLanguage, AVAILABLE_LANGUAGES } from '../contexts/LanguageContext'
+import { useTheme } from '../contexts/ThemeContext'
 
 function Settings() {
   const navigate = useNavigate()
+  const { theme, setTheme } = useTheme()
   const { language, setLanguage, t } = useLanguage()
   const { user, refreshUser } = useAuth()
   const [openSection, setOpenSection] = useState(null)
@@ -216,6 +218,44 @@ function Settings() {
                 </div>
               </div>
             )}
+          </div>
+        </section>
+
+        <section className="mb-stack-lg">
+          <h2 className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-stack-sm">
+            Appearance
+          </h2>
+          <div className="grid grid-cols-2 gap-gutter" role="radiogroup" aria-label="Theme">
+            {[
+              { key: 'light', label: 'Light mode', icon: 'light_mode', preview: 'bg-[#f6f7f9]', bar: 'bg-[#dfe3ea]', card: 'bg-white' },
+              { key: 'dark', label: 'Dark mode', icon: 'dark_mode', preview: 'bg-[#141414]', bar: 'bg-[#2c2c2c]', card: 'bg-[#3a3a3a]' },
+            ].map((opt) => {
+              const active = theme === opt.key
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={(e) => { if (!active) setTheme(opt.key, e) }}
+                  className={`rounded-xl p-2.5 text-left border-2 transition-colors bg-surface-container ${active ? 'border-orange-500' : 'border-outline'}`}
+                >
+                  <span className={`block h-20 rounded-lg ${opt.preview} p-2 flex flex-col gap-1.5 border border-black/10`} aria-hidden="true">
+                    <span className={`h-2 w-1/2 rounded-full ${opt.bar}`} />
+                    <span className="flex gap-1.5">
+                      <span className={`h-6 flex-1 rounded-md ${opt.card} shadow-sm`} />
+                      <span className={`h-6 flex-1 rounded-md ${opt.card} shadow-sm`} />
+                    </span>
+                    <span className="h-3 rounded-md bg-gradient-to-r from-[#1f4b33] to-[#d2ad5a]" />
+                  </span>
+                  <span className="mt-2 flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant">{opt.icon}</span>
+                    <span className="font-body-md text-body-md text-on-surface flex-grow">{opt.label}</span>
+                    {active && <span className="material-symbols-outlined text-[18px] text-orange-500">check_circle</span>}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </section>
 

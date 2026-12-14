@@ -2,7 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
+import './christmas.css'
 import App from './App.jsx'
+import { ThemeProvider } from './contexts/ThemeContext.jsx'
 import './lib/pushSound.js'
 import { AuthProvider } from './contexts/AuthContext.jsx'
 import { seedBackHistory } from './lib/backNav.js'
@@ -58,14 +60,16 @@ seedBackHistory()
 // signs in or calls the backend. Switch off in src/maintenance.js.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {MAINTENANCE_MODE ? (
-      <Maintenance />
-    ) : (
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </BrowserRouter>
-    )}
+    <ThemeProvider>
+      {MAINTENANCE_MODE ? (
+        <Maintenance />
+      ) : (
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </BrowserRouter>
+      )}
+    </ThemeProvider>
   </StrictMode>,
 )

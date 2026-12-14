@@ -12,6 +12,16 @@
          its own zoom (buttons, and pinch on the pages). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <script>
+      // Light / dark mode before the first paint (saved by ThemeContext.jsx),
+      // so a light-mode user never sees a dark flash. Dark is the default.
+      ;(function () {
+        var t = 'dark'
+        try { if (localStorage.getItem('theme') === 'light') t = 'light' } catch (e) {}
+        var r = document.documentElement
+        if (t === 'light') r.classList.remove('dark')
+        r.style.colorScheme = t
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#f9f9f9' : '#000000')
+      })()
       // iPhone Safari ignores user-scalable=no, so stop its pinch gesture too.
       document.addEventListener('gesturestart', function (e) { e.preventDefault() }, { passive: false })
     </script>

@@ -51,11 +51,11 @@ function AiNotesPanel({ group, onGenerate, busy, onOpen }) {
       {active ? (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-violet-300">
+            <p className="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-violet-700 dark:text-violet-300">
               <span className="material-symbols-outlined text-[18px] animate-pulse">edit_note</span>
               {job.waiting ? 'Paused: free AI limit reached' : job.status === 'queued' ? 'Waiting to be written…' : 'Generating notes…'}
             </p>
-            <span className="font-label-md text-label-md tabular-nums text-violet-200">{job.progress || 0}%</span>
+            <span className="font-label-md text-label-md tabular-nums text-violet-700 dark:text-violet-200">{job.progress || 0}%</span>
           </div>
           <div className="mt-1.5 h-1.5 rounded-full bg-violet-950/60 overflow-hidden">
             <div
@@ -81,7 +81,7 @@ function AiNotesPanel({ group, onGenerate, busy, onOpen }) {
       ) : job?.status === 'failed' ? (
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-rose-400 text-[18px]">error</span>
-          <p className="flex-1 min-w-0 font-label-sm text-label-sm text-rose-300 truncate" title={job.error}>Failed: {job.error}</p>
+          <p className="flex-1 min-w-0 font-label-sm text-label-sm text-rose-700 dark:text-rose-300 truncate" title={job.error}>Failed: {job.error}</p>
           <button
             onClick={() => onGenerate(group)}
             disabled={busy}
@@ -94,7 +94,7 @@ function AiNotesPanel({ group, onGenerate, busy, onOpen }) {
         <button
           onClick={() => onGenerate(group)}
           disabled={busy}
-          className="w-full flex items-center justify-center gap-1.5 h-9 rounded-lg text-violet-300 font-label-md text-label-md font-semibold hover:bg-violet-500/10 disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-1.5 h-9 rounded-lg text-violet-700 dark:text-violet-300 font-label-md text-label-md font-semibold hover:bg-violet-500/10 disabled:opacity-50"
         >
           <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
           {busy ? 'Starting…' : 'Write notes with AI'}

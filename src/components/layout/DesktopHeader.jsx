@@ -13,8 +13,13 @@ import HeaderExtras from './HeaderExtras'
 import { navItems, TOUR_NAV_IDS } from '../../lib/navItems'
 import { useNotificationsModal } from '../../contexts/NotificationsModalContext'
 import { usePresence } from '../../contexts/PresenceContext'
+import ThemeToggle from '../ui/ThemeToggle'
+import ChristmasBell from '../christmas/ChristmasBell'
+import ChristmasLights from '../christmas/ChristmasLights'
+import { isChristmasSeason } from '../../lib/season'
 
 function DesktopHeader() {
+  const xmas = isChristmasSeason()
   const navigate = useNavigate()
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
@@ -59,7 +64,7 @@ function DesktopHeader() {
       `}</style>
 
       <button onClick={() => navigate('/home')} className={`${isAdmin ? 'hidden' : 'flex'} items-center gap-2.5 flex-none`} aria-label="Home">
-        <img src={logo} alt="" className="h-9 w-9" />
+        <img src={logo} alt="" className="h-9 w-9 invert dark:invert-0" />
       </button>
 
       <nav className={`${isAdmin ? 'hidden' : 'flex'} items-center gap-1 flex-none`}>
@@ -92,32 +97,36 @@ function DesktopHeader() {
         {!isAdmin && presence?.studyVisible && <StudyHeaderButton className="flex xl:hidden" />}
         <HeaderExtras />
         <OnlinePill />
+        <ThemeToggle />
         <button
           data-tour="tour-notifications-desktop"
           onClick={() => { setBadgeCount(0); openModal() }}
-          className="relative p-2 rounded-full hover:bg-surface-container-high transition-colors"
+          className={`relative rounded-full hover:bg-surface-container-high transition-colors ${xmas ? 'p-1' : 'p-2'}`}
           aria-label="Notifications"
         >
-          <span className="material-symbols-outlined text-on-surface">notifications</span>
+          {xmas ? <ChristmasBell size={32} /> : <span className="material-symbols-outlined text-on-surface">notifications</span>}
           {badgeCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface">
+            <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
               {badgeCount > 9 ? '9+' : badgeCount}
             </span>
           )}
         </button>
-        <button
-          onClick={() => navigate('/profile')}
-          className="w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden flex-none"
-          aria-label="Go to profile"
-        >
-          {user?.avatarUrl ? (
-            <img src={user.avatarUrl} alt={user.name || 'Profile'} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant">
-              {user?.name ? user.name.charAt(0).toUpperCase() : ''}
-            </div>
-          )}
-        </button>
+        <span className={`relative flex-none ${xmas ? 'ml-1' : ''}`}>
+          {xmas && <ChristmasLights size={36} />}
+          <button
+            onClick={() => navigate('/profile')}
+            className="relative block w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden"
+            aria-label="Go to profile"
+          >
+            {user?.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.name || 'Profile'} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant">
+                {user?.name ? user.name.charAt(0).toUpperCase() : ''}
+              </div>
+            )}
+          </button>
+        </span>
       </div>
     </header>
   )

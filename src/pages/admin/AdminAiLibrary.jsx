@@ -264,7 +264,7 @@ function AdminAiLibrary() {
                 {data.worker?.lastSeen && (
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-sm text-label-sm ${
-                      data.worker.online ? 'bg-sky-500/15 text-sky-300' : 'bg-surface-container-high text-on-surface-variant'
+                      data.worker.online ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300' : 'bg-surface-container-high text-on-surface-variant'
                     }`}
                   >
                     <span className={`w-2 h-2 rounded-full ${data.worker.online ? 'bg-sky-400 animate-pulse' : 'bg-on-surface-variant/50'}`} />

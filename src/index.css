@@ -35,7 +35,8 @@
   --color-surface-container-highest: #e2e2e2;
   --color-surface-container-lowest: #ffffff;
   --color-surface-tint: #5e5e5e;
-  --color-outline: #7e7576;
+  /* Soft card borders in light mode, as subtle as dark mode's #2E2E2E. */
+  --color-outline: #dcdcdc;
   --color-error: #ba1a1a;
   --color-secondary-container: #e1dfdf;
   --color-primary-container: #1b1b1b;

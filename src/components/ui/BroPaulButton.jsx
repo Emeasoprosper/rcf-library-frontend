@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { communityApi } from '../../services/api'
+import SantaHat from '../christmas/SantaHat'
+import { isChristmasSeason } from '../../lib/season'
 
 const SIZE = 60
 const EDGE = 14
@@ -22,6 +24,10 @@ const CONTACT_KEY = 'rcf_bropaul_contact'
 const GREETED_KEY = 'rcf_bropaul_greeted'
 const HIDDEN = [/^\/signin/, /^\/splash/, /^\/complete-profile/, /^\/onboarding/, /^\/resources\/[^/]+\/read/, /^\/admin/]
 
+const XMAS_LINES = [
+  'Merry Christmas! 🎄 Chat with Bro Paul',
+  'Ho ho ho! Need a book for the holidays? 🎅',
+]
 const LINES = [
   'Chat with Bro Paul on WhatsApp 💬',
   "Hey there, I'm Bro Paul 👋 Let's chat!",
@@ -30,6 +36,7 @@ const LINES = [
   'Can’t find a book? Message me 🔎',
   'Need lecture notes? I can help ✍️',
   'Got a question? Ask Bro Paul 🙋🏾‍♂️',
+  ...(isChristmasSeason() ? XMAS_LINES : []),
 ]
 
 const read = (key, fallback, store = localStorage) => {
@@ -76,6 +83,7 @@ function BroPaulButton() {
   const lineIndex = useRef(firstLine)
 
   const hidden = HIDDEN.some((re) => re.test(pathname))
+  const xmas = isChristmasSeason()
 
   // Fetch the number once per session.
   useEffect(() => {
@@ -246,6 +254,13 @@ function BroPaulButton() {
         <span className="pointer-events-none relative w-full h-full rounded-full bg-gradient-to-br from-[#3ee07a] to-[#11a14f] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(17,161,79,0.45)] border border-white/25">
           <WhatsAppGlyph className="w-[30px] h-[30px]" />
         </span>
+        {/* Christmas cap, worn at a jaunty angle (season only) */}
+        {xmas && (
+          <SantaHat
+            width={42}
+            className="xs-hat pointer-events-none absolute -top-[22px] -left-[8px] drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
+          />
+        )}
         {/* bot badge */}
         <span className="pointer-events-none absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white text-[#11a14f] flex items-center justify-center shadow ring-2 ring-[#11a14f]/20">
           <span className="material-symbols-outlined text-[16px]">smart_toy</span>

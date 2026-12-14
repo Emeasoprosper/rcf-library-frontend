@@ -21,6 +21,8 @@ import { shuffle } from '../lib/shuffle'
 import { getDismissedNewsIds, addDismissedNewsId } from '../lib/dismissedNews'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
+import ChristmasBell from '../components/christmas/ChristmasBell'
+import { isChristmasSeason } from '../lib/season'
 
 const ads = []
 
@@ -144,6 +146,7 @@ function Home() {
   const headerHidden = useScrollDirection()
   const isDesktop = useIsDesktopViewport()
   const { openResource } = useActiveResource()
+  const xmas = isChristmasSeason()
 
   const [collections, setCollections] = useState([])
   const [categoryRails, setCategoryRails] = useState([])
@@ -334,17 +337,22 @@ function Home() {
   return (
     <div className="min-h-screen bg-background text-on-surface font-body-md md:pl-80 lg:pr-80">
       <TopAppBar
-        title="Home"
+        title="HOME"
+        titleClassName="font-display text-[24px] leading-none font-extrabold tracking-tight"
         rightIcons={
           <button
             data-tour="tour-notifications"
             onClick={() => navigate('/notifications')}
-            className="relative p-2 rounded-full hover:bg-surface-container-high transition-colors"
+            className="relative p-1.5 rounded-full hover:bg-surface-container-high transition-colors"
             aria-label="Notifications"
           >
-            <span className="material-symbols-outlined text-on-surface">notifications</span>
+            {xmas ? (
+              <ChristmasBell size={32} />
+            ) : (
+              <span className="material-symbols-outlined text-on-surface">notifications</span>
+            )}
             {badgeCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface">
+              <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
                 {badgeCount > 9 ? '9+' : badgeCount}
               </span>
             )}
@@ -364,14 +372,15 @@ function Home() {
               taller and wider than the actual search pill (which is all
               the user should see highlighted). This div is exactly the
               visible pill, with no padding of its own. */}
-          <div data-tour="tour-search" className="relative w-full">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+          <div data-tour="tour-search" className="xs-glass-search relative w-full rounded-2xl overflow-hidden">
+            <span className="xs-glass-sheen" aria-hidden="true" />
+            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[26px]">search</span>
             <input
               type="text"
               placeholder="Search the archives..."
               onFocus={() => navigate('/search')}
               readOnly
-              className="w-full h-12 pl-12 pr-4 bg-surface-container-low border border-outline rounded-full text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all font-body-md cursor-pointer"
+              className="w-full h-[52px] pl-13 pr-4 bg-transparent rounded-2xl text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all font-body-md cursor-pointer"
             />
           </div>
         </section>

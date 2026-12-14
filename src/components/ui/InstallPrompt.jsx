@@ -72,13 +72,13 @@ function OpenInBrowser({ android, onCancel }) {
         )}
         <button
           onClick={async () => setCopied(await copySiteLink())}
-          className={`w-full h-12 rounded-full font-label-lg text-label-lg ${android ? 'bg-sky-500/15 text-sky-200 border border-sky-400/30' : 'bg-primary text-on-primary'}`}
+          className={`w-full h-12 rounded-full font-label-lg text-label-lg ${android ? 'bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30' : 'bg-primary text-on-primary'}`}
         >
           {copied ? 'Link copied. Paste it in your browser' : 'Copy link'}
         </button>
         <button
           onClick={onCancel}
-          className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
+          className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
         >
           Not now
         </button>
@@ -182,7 +182,7 @@ function InstallPrompt() {
                 </button>
                 <button
                   onClick={handleCancel}
-                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
+                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -205,7 +205,7 @@ function InstallPrompt() {
                 </button>
                 <button
                   onClick={handleCancel}
-                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
+                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -229,14 +229,14 @@ function InstallPrompt() {
                   <button
                     onClick={handleInstallPwa}
                     disabled={installing}
-                    className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors disabled:opacity-60"
+                    className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors disabled:opacity-60"
                   >
                     {installing ? 'Installing…' : 'Or add it from Chrome (no download)'}
                   </button>
                 )}
                 <button
                   onClick={handleCancel}
-                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
+                  className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -278,7 +278,7 @@ function InstallPrompt() {
               )}
               <button
                 onClick={handleCancel}
-                className="w-full h-12 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
+                className="w-full h-12 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-200 border border-sky-400/30 hover:bg-sky-500/25 font-label-lg text-label-lg transition-colors"
               >
                 Cancel
               </button>

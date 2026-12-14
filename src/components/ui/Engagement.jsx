@@ -7,7 +7,8 @@ import { shareQuoteCard, isLiked, setLiked } from '../../lib/shareQuote'
 import { useFitCard } from '../../lib/fitText'
 import { loadPath, TYPES } from '../../lib/readingPath'
 import { fetchBookOfTheDay } from '../../lib/bookOfTheDay'
-import { extractAccentGradient } from '../../lib/extractAccentColor'
+import { isChristmasSeason } from '../../lib/season'
+import { useTheme } from '../../contexts/ThemeContext'
 import { Link } from 'react-router-dom'
 import { engagementApi, resourcesApi } from '../../services/api'
 import { verseOfTheDay, tipOfTheDay } from '../../lib/dailyInspiration'
@@ -224,7 +225,8 @@ const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Afr
 
 // Heart + share, as in the reference: red outline heart, blue share.
 // round = the popup's big white circles in the order ✕ (onClose) · share · heart.
-export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = false, onClose = null }) {
+// small = the compact pair used inside the home verse/quote carousel cards.
+export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = false, onClose = null, small = false }) {
   const [liked, setLikedState] = useState(() => isLiked(id))
   const [pop, setPop] = useState(false)
   const [status, setStatus] = useState('')
@@ -249,10 +251,10 @@ export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = fa
   const dark = tone === 'navy'
   const base = round
     ? 'w-14 h-14 rounded-full bg-white shadow-lg flex items-center justify-center rcf-press'
-    : 'w-10 h-10 rounded-full flex items-center justify-center rcf-press transition-colors'
+    : `${small ? 'w-8 h-8' : 'w-10 h-10'} rounded-full flex items-center justify-center rcf-press transition-colors`
   return (
     <div data-html2canvas-ignore className="flex flex-col items-center">
-      <div className={`flex items-center ${round ? 'gap-8' : 'gap-8'}`}>
+      <div className={`flex items-center ${small ? 'gap-1' : 'gap-8'}`}>
         {round && onClose && (
           <button type="button" onClick={onClose} aria-label="Close" className={base}>
             <X size={28} strokeWidth={2.4} className="text-[#ef4444]" />
@@ -272,7 +274,7 @@ export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = fa
         >
           {/* Outline until loved, then filled; a tap bounces it and floats little hearts up. */}
           <Heart
-            size={round ? 28 : 24}
+            size={round ? 28 : small ? 19 : 24}
             strokeWidth={2.2}
             className={`${round ? 'text-[#22c55e]' : 'text-[#ef4444]'} ${pop ? 'rcf-heart-beat' : ''}`}
             fill={liked ? 'currentColor' : 'none'}
@@ -290,7 +292,7 @@ export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = fa
         </button>
         {!round && (
           <button type="button" onClick={share} aria-label="Share" className={`${base} ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-            <Share2 size={22} strokeWidth={2} className={dark ? 'text-[#8fb0ff]' : 'text-[#2563eb]'} />
+            <Share2 size={small ? 18 : 22} strokeWidth={2} className={dark ? 'text-[#8fb0ff]' : 'text-[#2563eb]'} />
           </button>
         )}
       </div>
@@ -390,50 +392,268 @@ export function BadgeUnlocked({ badges, onClose }) {
   )
 }
 
-// One library book per day (same for everyone), on a background taken from
-// its own cover so each day's card looks different.
+const compactCount = (n) => {
+  const v = Number(n) || 0
+  if (v >= 1e6) return `${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`
+  if (v >= 1e3) return `${(v / 1e3).toFixed(1).replace(/\.0$/, '')}k`
+  return String(v)
+}
+
+// One library book per day (same for everyone): pine-to-gold card with a red
+// "Book of the day" ribbon hanging off the top corner. The card's texture
+// changes with light/dark mode (.xs-botd in christmas.css).
 function BookOfTheDay() {
   const [book, setBook] = useState(null)
-  const [bg, setBg] = useState(null)
   const [coverFailed, setCoverFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     fetchBookOfTheDay((p) => resourcesApi.list(p))
-      .then((b) => {
-        if (cancelled || !b) return
-        setBook(b)
-        if (b.thumbnail_url) extractAccentGradient(b.thumbnail_url).then((g) => { if (!cancelled && g) setBg(g) })
-      })
+      .then((b) => { if (!cancelled && b) setBook(b) })
       .catch(() => {})
     return () => { cancelled = true }
   }, [])
 
   if (!book) return null
+  const subtitle = [book.category, book.author].filter(Boolean).join(' • ')
   return (
     <Link
       to={`/library/${book.id}`}
-      className="group rcf-lift relative overflow-hidden rounded-2xl p-3 flex gap-3.5 items-center text-white shadow-lg"
-      style={{ background: bg || 'linear-gradient(135deg,#7a3d0c,#3a1e08)' }}
+      className="xs-botd group rcf-lift relative mt-2 rounded-2xl p-3 pr-[92px] flex gap-3.5 items-center text-white"
     >
-      <span className="absolute inset-0 bg-gradient-to-r from-black/0 to-black/35 pointer-events-none" aria-hidden="true" />
-      <span className="relative flex-none w-[58px] h-[84px] rounded-md overflow-hidden shadow-[0_8px_18px_rgba(0,0,0,0.45)] bg-black/30 flex items-center justify-center">
+      <span className="xs-botd-shine rounded-[inherit]" aria-hidden="true" />
+      <span className="xs-banner">Book<br />of the<br />day</span>
+      <span className="relative flex-none w-[60px] h-[88px] rounded-[5px] overflow-hidden -rotate-3 shadow-[6px_10px_18px_rgba(0,0,0,0.5)] bg-[#0b3a2b] ring-1 ring-white/20 flex items-center justify-center">
         {book.thumbnail_url && !coverFailed ? (
           <img src={book.thumbnail_url} alt="" className="w-full h-full object-cover" onError={() => setCoverFailed(true)} />
         ) : (
           <span className="material-symbols-outlined text-white/80 text-[28px]">menu_book</span>
         )}
       </span>
-      <div className="relative min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">Book of the day</p>
-        <p className="mt-0.5 text-[15px] font-bold leading-snug line-clamp-2">{book.title}</p>
-        {book.author && <p className="text-[12px] text-white/75 truncate">{book.author}</p>}
+      <div className="relative min-w-0 flex-1 [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
+        <p className="text-[18px] md:text-[22px] font-extrabold leading-tight line-clamp-2">{book.title}</p>
+        {subtitle && <p className="mt-0.5 text-[12.5px] text-white/85 truncate">{subtitle}</p>}
+        {Number(book.page_count) > 0 && (
+          <p className="mt-1.5 inline-flex items-center gap-1 text-[12px] text-white/90">
+            <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>auto_stories</span>
+            {book.page_count} pages
+          </p>
+        )}
       </div>
-      <span className="relative flex-none h-9 px-4 rounded-full bg-white text-black text-[13px] font-bold flex items-center gap-1 shadow-md group-active:scale-95 transition-transform">
-        <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>auto_stories</span>
-        Read
+      <span className="absolute right-3 bottom-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-white/95 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
+        <span className="material-symbols-outlined text-[17px]">visibility</span>
+        {compactCount(book.view_count)}
       </span>
     </Link>
+  )
+}
+
+const RIBBON_FIT = { maxWidth: 'calc(100% - 16px)', overflow: 'hidden', textOverflow: 'ellipsis' }
+
+// Home stat tiles (white at night, frosted by day: .xs-tile).
+function HomeStreakTile({ streak }) {
+  const alive = streak.current > 0
+  return (
+    <Link to="/achievements" aria-label={`Daily reading streak: ${streak.current} days`} className="xs-tile rcf-lift relative rounded-2xl pl-2 pr-2.5 pt-5 pb-3 flex items-center gap-1 min-w-0">
+      <span className="xs-ribbon" style={{ right: 8, top: -8, ...RIBBON_FIT }}>Daily reading streak</span>
+      <span className="flex-none"><AnimatedFlame size={40} lit={alive || streak.readToday} /></span>
+      <p className="min-w-0 truncate leading-none">
+        <span className="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight">{streak.current}</span>{' '}
+        <span className="text-[14px] sm:text-[17px] font-medium">{streak.current === 1 ? 'DAY' : 'DAYS'}</span>
+      </p>
+    </Link>
+  )
+}
+
+function HomeGoalTile({ week }) {
+  const hit = week.goal > 0 && week.done >= week.goal
+  const [celebrate] = useState(() => firstTimeGoalHit(hit, week.days?.[0]?.date))
+  const target = week.goal > 0 ? Math.min(week.done / week.goal, 1) : 0
+  const [pct, setPct] = useState(0)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setPct(target))
+    return () => cancelAnimationFrame(id)
+  }, [target])
+  const size = 46
+  const stroke = 5
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  return (
+    <Link to="/achievements" aria-label={`Weekly reading goal: ${week.done} of ${week.goal}`} className="xs-tile rcf-lift relative rounded-2xl pl-2.5 pr-2.5 pt-5 pb-3 flex items-center gap-2 min-w-0 overflow-visible">
+      {celebrate && <Confetti count={12} />}
+      <span className="xs-ribbon" style={{ right: 8, top: -8, ...RIBBON_FIT }}>Weekly reading goal</span>
+      <span className={`relative flex-none ${hit ? 'rcf-goal-glow' : ''}`} style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+          <circle cx={size / 2} cy={size / 2} r={r} stroke="#d5d9df" strokeWidth={stroke} fill="none" />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            stroke="#22c55e"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - pct)}
+            style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.2,0.8,0.2,1)' }}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-[12px] font-bold text-[#15803d]">
+          {hit ? <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}>check</span> : `${Math.round(target * 100)}%`}
+        </span>
+      </span>
+      <p className="min-w-0 truncate leading-none">
+        <span className="font-display text-[22px] sm:text-[26px] font-extrabold tracking-tight">{week.done}/{week.goal}</span>{' '}
+        <span className="text-[13px] sm:text-[16px] font-medium">BOOKS</span>
+      </p>
+    </Link>
+  )
+}
+
+// Verse / quote of the day as a carousel: one card at a time, each stays
+// 30 seconds, then slides away as the next slides in, round and round
+// (a copy of the first card sits at the end so it always moves forward).
+// Swipe to move it yourself; the dots show which one is up and fill over
+// its 30 seconds. In season the verse wears the tree and the quote the snowman.
+const ROTATE_MS = 30 * 1000
+
+function DailySlide({ slide, xmas, dark }) {
+  const ref = useRef(null)
+  const verse = slide.kind === 'verse'
+  const long = slide.text.length > 140
+  return (
+    <article ref={ref} className={`${verse ? 'xs-verse' : 'xs-quote'} relative h-full rounded-[22px] px-4 md:px-5 pt-8 pb-3 flex flex-col`}>
+      <span className="xs-ribbon" style={{ left: 10, top: -13, fontSize: 12.5, padding: '6px 14px' }}>{slide.label}</span>
+      <div className={`flex-1 flex flex-col min-w-0 ${xmas ? 'pr-[36%] sm:pr-[30%]' : ''}`}>
+        <p className={`${long ? 'text-[14.5px] md:text-[16px]' : 'text-[16px] md:text-[18px]'} leading-[1.45] font-medium ${verse ? 'text-[#1c1c1c]' : 'xs-muted'}`}>
+          {slide.text}
+        </p>
+        <div className="mt-auto pt-3 flex items-center justify-between gap-2">
+          <p className="font-extrabold text-[15px] md:text-[16px] truncate">{slide.by}</p>
+          <QuoteActions small id={slide.id} text={slide.text} by={slide.by} cardRef={ref} tone={!verse && dark ? 'navy' : 'light'} />
+        </div>
+      </div>
+      {xmas && (
+        <img
+          src={slide.deco}
+          alt=""
+          draggable="false"
+          className="xs-deco pointer-events-none absolute right-1 bottom-0 h-[calc(100%+30px)] max-h-[220px] w-[38%] sm:w-[32%] object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]"
+        />
+      )}
+      <p data-share-footer className={`hidden mt-3 text-[11px] font-semibold ${verse || !dark ? 'text-[#16235e]/70' : 'text-white/75'}`}>
+        Daily verses & study tips · rcf-mouau-library.vercel.app
+      </p>
+    </article>
+  )
+}
+
+function DailyCarousel() {
+  const { theme } = useTheme()
+  const xmas = isChristmasSeason()
+  const day = lagosToday()
+  const v = verseOfTheDay()
+  const t = tipOfTheDay()
+  const slides = [
+    { kind: 'verse', label: 'Verse of the day', text: v.text, by: v.ref, id: `${day}-verse`, deco: '/christmas/tree.webp' },
+    { kind: 'quote', label: 'Quote of the day', text: t.text, by: 'RCF Library', id: `${day}-tip`, deco: '/christmas/snowman.webp' },
+  ]
+  const n = slides.length
+  const [pos, setPos] = useState(0)
+  const [animate, setAnimate] = useState(true)
+  const [drag, setDrag] = useState(0)
+  const [cycle, setCycle] = useState(0)
+  const start = useRef(null)
+  const index = pos % n
+
+  const go = (next) => {
+    setAnimate(true)
+    setPos(next)
+    setCycle((c) => c + 1)
+  }
+  const prev = () => {
+    if (pos > 0) return go(pos - 1)
+    // From the first card: jump (unseen) to its copy at the end, then slide back.
+    setAnimate(false)
+    setPos(n)
+    requestAnimationFrame(() => requestAnimationFrame(() => go(n - 1)))
+  }
+
+  // Each card stays 30 s, then the next one slides in.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (document.hidden || start.current !== null) setCycle((c) => c + 1)
+      else go(pos + 1)
+    }, ROTATE_MS)
+    return () => clearTimeout(id)
+  }, [pos, cycle])
+
+  const onTransitionEnd = (e) => {
+    if (e.target !== e.currentTarget) return
+    if (pos >= n) {
+      setAnimate(false)
+      setPos(pos - n)
+    }
+  }
+
+  const onPointerDown = (e) => {
+    if (e.target.closest('button, a')) return
+    start.current = e.clientX
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const onPointerMove = (e) => {
+    if (start.current !== null) setDrag(e.clientX - start.current)
+  }
+  const onPointerUp = () => {
+    if (start.current === null) return
+    start.current = null
+    const d = drag
+    setDrag(0)
+    if (d < -50) go(pos + 1)
+    else if (d > 50) prev()
+  }
+
+  const track = [...slides, slides[0]]
+  const dragging = drag !== 0
+  return (
+    <div className="pt-6" aria-roledescription="carousel" aria-label="Verse and quote of the day">
+      <div
+        className="xs-carousel touch-pan-y select-none"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <div
+          className="flex gap-4"
+          onTransitionEnd={onTransitionEnd}
+          style={{
+            transform: `translateX(calc(${-pos} * (100% + 16px) + ${drag}px))`,
+            transition: animate && !dragging ? 'transform 0.9s cubic-bezier(0.65, 0, 0.35, 1)' : 'none',
+          }}
+        >
+          {track.map((s, i) => (
+            <div key={`${s.kind}-${i}`} className="w-full flex-none" aria-hidden={i !== pos ? true : undefined}>
+              <DailySlide slide={s} xmas={xmas} dark={theme === 'dark'} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-2">
+        {slides.map((s, i) => (
+          <button
+            key={s.kind}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Show ${s.label}`}
+            aria-current={i === index}
+            className={`h-2 rounded-full overflow-hidden transition-all duration-300 ${i === index ? 'w-9 bg-[#e3121f]/20' : 'w-2 bg-on-surface/25'}`}
+          >
+            {i === index && <span key={cycle} className="xs-progress block h-full bg-[#e3121f]" style={{ '--xs-dur': `${ROTATE_MS}ms` }} />}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -486,16 +706,16 @@ export function HomeEngagement() {
 
   // Kept compact on purpose: the home page shouldn't open with a wall of cards.
   return (
-    <section className="px-margin-mobile mb-stack-lg flex flex-col gap-2.5">
+    <section className="px-margin-mobile mb-stack-lg flex flex-col gap-3.5">
       {data && (
-        <div className="grid grid-cols-2 gap-2.5">
-          <StreakCard streak={data.streak} week={data.week} compact />
-          <WeeklyGoalCard week={data.week} compact />
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <HomeStreakTile streak={data.streak} />
+          <HomeGoalTile week={data.week} />
         </div>
       )}
       <BookOfTheDay />
+      <DailyCarousel />
       <ReadingPathCard />
-      <DailyQuotes compact />
       {data && (
         <Link to="/achievements" className="group rcf-lift rounded-2xl px-3.5 py-3 bg-surface-container border border-outline block">
           <div className="flex items-center justify-between mb-2">

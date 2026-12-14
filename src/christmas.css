@@ -1,0 +1,231 @@
+/* RCFMOUAULIBRARYreact/student-dashboard/src/christmas.css
+   Light/dark mode polish and the Christmas season pieces:
+   theme switch, avatar lights, bell, home card textures (one look per mode),
+   verse/quote carousel, Santa's flight, snow, and the "new: light mode" popup. */
+
+/* ---------- Theme switching ---------- */
+/* The circle reveal (ThemeContext) draws the new theme over the old one. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* Light mode: the corner glow is a touch softer on a pale page. */
+html:not(.dark) body::after {
+  background:
+    radial-gradient(ellipse 75% 36% at 100% 100%, rgba(214, 140, 80, 0.12), transparent 70%),
+    radial-gradient(ellipse 75% 36% at 0% 100%, rgba(120, 100, 220, 0.10), transparent 70%);
+}
+
+/* Theme switch: night sky with a moon in dark mode, blue sky with a sun in light. */
+.xs-switch {
+  position: relative; flex: none; width: 54px; height: 30px; border-radius: 999px;
+  background: linear-gradient(180deg, #1b2342, #0c1024);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+  overflow: hidden;
+}
+html:not(.dark) .xs-switch {
+  background: linear-gradient(180deg, #8fd3ff, #4aa8f0);
+  box-shadow: inset 0 1px 3px rgba(0, 60, 120, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.xs-switch-knob {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #dfe4ee 70%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: translateX(24px);
+  transition: transform 0.5s cubic-bezier(0.5, 1.6, 0.5, 1), background 0.5s ease;
+}
+/* moon craters */
+.xs-switch-knob::before, .xs-switch-knob::after {
+  content: ''; position: absolute; border-radius: 999px; background: #c5cbd8; transition: opacity 0.3s;
+}
+.xs-switch-knob::before { width: 7px; height: 7px; top: 5px; left: 6px; }
+.xs-switch-knob::after { width: 4px; height: 4px; top: 13px; left: 13px; }
+html:not(.dark) .xs-switch-knob {
+  transform: translateX(0);
+  background: radial-gradient(circle at 40% 40%, #fff6b0, #ffc928 60%, #ffaa00);
+  box-shadow: 0 0 10px 2px rgba(255, 200, 40, 0.75);
+}
+html:not(.dark) .xs-switch-knob::before, html:not(.dark) .xs-switch-knob::after { opacity: 0; }
+.xs-switch-star { position: absolute; width: 2px; height: 2px; border-radius: 9px; background: #fff; transition: opacity 0.4s, transform 0.4s; }
+html:not(.dark) .xs-switch-star { opacity: 0; transform: translateY(8px); }
+.xs-switch-cloud { position: absolute; height: 8px; border-radius: 9px; background: #fff; opacity: 0; transform: translateY(-8px); transition: opacity 0.4s, transform 0.4s; }
+html:not(.dark) .xs-switch-cloud { opacity: 0.95; transform: none; }
+.xs-switch-snow { position: absolute; left: 6px; right: 6px; top: -2px; height: 6px; border-radius: 0 0 8px 8px; background: #fff;
+  -webkit-mask: radial-gradient(circle at 4px 0, #000 4px, transparent 4.5px) 0 0 / 8px 6px repeat-x;
+          mask: radial-gradient(circle at 4px 0, #000 4px, transparent 4.5px) 0 0 / 8px 6px repeat-x; }
+
+/* ---------- Avatar Christmas lights ---------- */
+@keyframes xsBulb {
+  0%, 100% { opacity: 0.28; filter: drop-shadow(0 0 0 transparent); }
+  50% { opacity: 1; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
+}
+.xs-bulb { animation: xsBulb 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* ---------- Bell ---------- */
+@keyframes xsBellRing {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(16deg); } 79% { transform: rotate(-14deg); }
+  84% { transform: rotate(10deg); } 89% { transform: rotate(-6deg); } 94% { transform: rotate(3deg); }
+}
+.xs-bell-swing { animation: xsBellRing 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 8%; }
+@keyframes xsClapper { 0%, 70%, 100% { transform: translateX(0); } 76% { transform: translateX(-2px); } 82% { transform: translateX(2px); } 88% { transform: translateX(-1px); } }
+.xs-clapper { animation: xsClapper 4s ease-in-out infinite; }
+
+/* ---------- Glass search ---------- */
+.xs-glass-search {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+html:not(.dark) .xs-glass-search {
+  background: linear-gradient(180deg, #ffffff, #f3f5f8);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 26px -18px rgba(15, 23, 42, 0.55);
+}
+.xs-glass-sheen { position: absolute; left: 10%; right: 35%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent); pointer-events: none; }
+html:not(.dark) .xs-glass-sheen { display: none; }
+
+/* ---------- Home card textures (each mode has its own) ---------- */
+.xs-ribbon {
+  position: absolute; z-index: 2; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #ef2b2b, #c4121a); color: #fff;
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 3px 8px -2px rgba(196, 18, 26, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+/* Stat tiles: crisp white on the dark page; frosted snow-dotted white in light mode. */
+.xs-tile {
+  background: linear-gradient(180deg, #ffffff, #f2f3f5); color: #141414;
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+}
+html:not(.dark) .xs-tile {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(120, 160, 210, 0.13) 1.5px, transparent 2px) 0 0 / 18px 18px,
+    radial-gradient(circle at 70% 80%, rgba(120, 160, 210, 0.10) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #ffffff 0%, #f4f8fd 100%);
+  border: 1px solid #e3e9f1;
+  box-shadow: 0 10px 24px -16px rgba(30, 60, 110, 0.45);
+}
+/* Book of the day: deep pine to gold at night, emerald to champagne by day. */
+.xs-botd {
+  background: linear-gradient(100deg, #0b3a2b 0%, #1f4b33 26%, #6e5a22 58%, #b8913c 82%, #d2ad5a 100%);
+  border: 1px solid rgba(232, 196, 112, 0.55);
+  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 236, 180, 0.25);
+}
+html:not(.dark) .xs-botd {
+  background: linear-gradient(100deg, #17694a 0%, #2f7d4c 28%, #a68b3a 62%, #dcbc63 84%, #f0d891 100%);
+  border-color: rgba(190, 150, 60, 0.55);
+  box-shadow: 0 16px 30px -18px rgba(90, 70, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.xs-botd-shine { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 245, 210, 0.22) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat;
+  animation: xsShine 6s ease-in-out infinite; }
+@keyframes xsShine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -100% 0; } }
+.xs-banner {
+  position: absolute; z-index: 3; top: -8px; right: 16px; width: 74px; padding: 9px 4px 16px;
+  background: linear-gradient(180deg, #ef2b2b, #b80f17); color: #fff; text-align: center;
+  font-size: 11px; font-weight: 900; line-height: 1.1; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+.xs-banner::before { content: ''; position: absolute; left: -6px; top: 0; width: 6px; height: 8px; background: #7d070c; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+/* Verse: white card at night, warm parchment by day. */
+.xs-verse { background: #ffffff; color: #1c1c1c; box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.95); }
+html:not(.dark) .xs-verse {
+  background: linear-gradient(170deg, #fffdf7 0%, #fff3dc 100%);
+  border: 1px solid #f0dcb4;
+  box-shadow: 0 14px 30px -20px rgba(120, 80, 20, 0.55);
+}
+/* Quote: glossy charcoal at night, icy blue by day. */
+.xs-quote {
+  background: linear-gradient(160deg, #2c2c2e 0%, #1d1d1f 100%); color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html:not(.dark) .xs-quote {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.9) 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(160deg, #f3f9ff 0%, #dcecfb 100%);
+  color: #12304c; border-color: #c9ddf2;
+  box-shadow: 0 14px 30px -20px rgba(20, 70, 130, 0.55);
+}
+.xs-quote .xs-muted { color: rgba(255, 255, 255, 0.92); }
+html:not(.dark) .xs-quote .xs-muted { color: #1d3d5c; }
+
+/* Verse/quote carousel: lets the tree and snowman poke out above their card. */
+.xs-carousel { overflow-x: clip; overflow-y: visible; }
+@keyframes xsProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.xs-progress { transform-origin: left center; animation: xsProgress var(--xs-dur, 30s) linear both; }
+@keyframes xsDecoBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+.xs-deco { animation: xsDecoBob 5s ease-in-out infinite; transform-origin: bottom center; }
+
+/* ---------- Snow (CSS flakes, used inside popups) ---------- */
+@keyframes xsFlakeFall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: var(--o, 0.9); }
+  100% { transform: translate3d(var(--dx, 20px), 105vh, 0) rotate(360deg); opacity: var(--o, 0.9); }
+}
+.xs-flake { position: absolute; top: 0; pointer-events: none; color: #fff; text-shadow: 0 0 6px rgba(160, 200, 255, 0.8);
+  animation: xsFlakeFall var(--dur, 9s) linear var(--delay, 0s) infinite; will-change: transform; }
+
+/* ---------- Santa's flight ---------- */
+@keyframes xsGallopA { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-30deg); } }
+@keyframes xsGallopB { 0%, 100% { transform: rotate(-30deg); } 50% { transform: rotate(28deg); } }
+.xs-leg-a { animation: xsGallopA 0.42s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.xs-leg-b { animation: xsGallopB 0.42s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes xsWave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
+.xs-wave { animation: xsWave 0.6s ease-in-out infinite; transform-box: view-box; }
+@keyframes xsNose { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.xs-nose-glow { animation: xsNose 0.8s ease-in-out infinite; }
+@keyframes xsGlow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.12); } }
+.xs-sleigh-glow { animation: xsGlow 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xsTrail {
+  0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 0; }
+  12% { transform: translate(-50%, -50%) scale(1.15) rotate(30deg); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 40px))) scale(0.2) rotate(220deg); opacity: 0; }
+}
+.xs-trail { position: absolute; left: 0; top: 0; line-height: 1; pointer-events: none; animation: xsTrail var(--life, 1.4s) ease-out both; will-change: transform, opacity; }
+@keyframes xsBubbleIn { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); opacity: 1; } }
+@keyframes xsBubbleJiggle { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.07) rotate(3deg); } }
+.xs-hoho { animation: xsBubbleIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both, xsBubbleJiggle 0.7s ease-in-out 0.5s infinite; }
+@keyframes xsHoWord { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-5px) scale(1.2); } 60% { transform: translateY(0) scale(0.96); } }
+.xs-ho-word { display: inline-block; animation: xsHoWord 0.9s ease-in-out infinite; }
+
+/* ---------- WhatsApp Santa hat ---------- */
+@keyframes xsHatBob { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(-14deg) translateY(-1px); } }
+.xs-hat { animation: xsHatBob 3s ease-in-out infinite; transform-origin: 70% 90%; }
+
+/* ---------- "Light mode is here" popup: the device demo ---------- */
+.xs-demo { --bg: #0f0f10; --card: #ffffff; --card-ink: #141414; --soft: #242426; --ink: #ffffff; --line: rgba(255, 255, 255, 0.14);
+  background: var(--bg); color: var(--ink); transition: background 0.55s ease, color 0.55s ease; }
+.xs-demo.is-light { --bg: #f6f7f9; --card: #ffffff; --card-ink: #141414; --soft: #e7ebf1; --ink: #141414; --line: rgba(15, 23, 42, 0.1); }
+.xs-demo * { transition: background 0.55s ease, color 0.55s ease, border-color 0.55s ease, transform 0.55s ease; }
+.xs-demo-soft { background: var(--soft); }
+.xs-demo-card { background: var(--card); color: var(--card-ink); }
+.xs-demo-line { border-color: var(--line); }
+.xs-demo .xs-switch { width: 30px; height: 17px; }
+.xs-demo .xs-switch-knob { width: 13px; height: 13px; top: 2px; left: 2px; transform: translateX(13px); }
+.xs-demo.is-light .xs-switch { background: linear-gradient(180deg, #8fd3ff, #4aa8f0); }
+.xs-demo.is-light .xs-switch-knob { transform: translateX(0); background: radial-gradient(circle at 40% 40%, #fff6b0, #ffc928 60%, #ffaa00); box-shadow: 0 0 6px 1px rgba(255, 200, 40, 0.75); }
+.xs-demo .xs-switch-knob::before, .xs-demo .xs-switch-knob::after { display: none; }
+@keyframes xsTap {
+  0%, 40% { transform: translate(30px, 40px) scale(1); opacity: 0; }
+  55% { transform: translate(0, 0) scale(1); opacity: 1; }
+  62% { transform: translate(0, 0) scale(0.82); opacity: 1; }
+  70% { transform: translate(0, 0) scale(1); opacity: 1; }
+  90%, 100% { transform: translate(30px, 40px) scale(1); opacity: 0; }
+}
+.xs-tap { animation: xsTap var(--cycle, 3.2s) ease-in-out infinite; }
+@keyframes xsRipple { 0%, 58% { transform: scale(0); opacity: 0; } 62% { transform: scale(0.4); opacity: 0.8; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+.xs-ripple { animation: xsRipple var(--cycle, 3.2s) ease-out infinite; }
+@keyframes xsRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.xs-rec { animation: xsRec 1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xs-bulb, .xs-bell-swing, .xs-clapper, .xs-botd-shine, .xs-deco, .xs-progress, .xs-flake,
+  .xs-leg-a, .xs-leg-b, .xs-wave, .xs-nose-glow, .xs-sleigh-glow, .xs-hoho, .xs-ho-word, .xs-hat,
+  .xs-tap, .xs-ripple, .xs-rec { animation: none !important; }
+  .xs-bulb { opacity: 1; }
+  .xs-flake { display: none; }
+}

@@ -32,7 +32,7 @@ function initials(name) {
 function Avatar({ name, url, isAdmin, size = 36 }) {
   return (
     <div
-      className="relative flex-none rounded-full overflow-hidden bg-[#23242d] border border-white/10 flex items-center justify-center font-label-sm text-gray-200"
+      className="relative flex-none rounded-full overflow-hidden bg-surface-container-high border border-outline flex items-center justify-center font-label-sm text-on-surface"
       style={{ width: size, height: size }}
     >
       {url ? (
@@ -41,7 +41,7 @@ function Avatar({ name, url, isAdmin, size = 36 }) {
         initials(name)
       )}
       {isAdmin && (
-        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-blue-500 border border-[#121318] flex items-center justify-center">
+        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-blue-500 border border-surface flex items-center justify-center">
           <span className="material-symbols-outlined text-white" style={{ fontSize: 9 }}>
             verified
           </span>
@@ -76,24 +76,24 @@ function FloatingReactionPill({ counts = {}, myReaction, onReact, align = 'right
         onClick={() => setPickerOpen((o) => !o)}
         className={
           floating
-            ? 'bg-[#282932] border border-white/10 text-[11px] px-2 py-0.5 rounded-md flex items-center gap-1 shadow-md'
-            : 'flex-none w-[38px] h-[34px] bg-amber-500/15 hover:bg-amber-500/25 border border-white/10 rounded-lg flex items-center justify-center shadow-md transition-transform active:scale-95'
+            ? 'bg-surface-container-high border border-outline text-[11px] px-2 py-0.5 rounded-md flex items-center gap-1 shadow-md'
+            : 'flex-none w-[38px] h-[34px] bg-amber-500/15 hover:bg-amber-500/25 border border-outline rounded-lg flex items-center justify-center shadow-md transition-transform active:scale-95'
         }
         aria-label="React"
       >
         {activeReactions.length > 0 ? (
           <>
             <span style={{ fontSize: floating ? 12 : 17 }}>{activeReactions[0].kind}</span>
-            {floating && <span className="text-gray-300 font-medium text-[10px]">{totalCount}</span>}
+            {floating && <span className="text-on-surface font-medium text-[10px]">{totalCount}</span>}
           </>
         ) : (
-          <span className="text-gray-400" style={{ fontSize: floating ? 12 : 17 }}>🙂</span>
+          <span className="text-on-surface-variant" style={{ fontSize: floating ? 12 : 17 }}>🙂</span>
         )}
       </button>
 
       {pickerOpen && (
         <div
-          className={`absolute z-20 bottom-full mb-1.5 ${align === 'right' ? 'right-0' : 'left-0'} flex gap-1 bg-[#262835] border border-white/10 rounded-lg p-1 shadow-lg`}
+          className={`absolute z-20 bottom-full mb-1.5 ${align === 'right' ? 'right-0' : 'left-0'} flex gap-1 bg-surface-container-high border border-outline rounded-lg p-1 shadow-lg`}
         >
           {REACTIONS.map((r) => (
             <button
@@ -104,7 +104,7 @@ function FloatingReactionPill({ counts = {}, myReaction, onReact, align = 'right
               }}
               title={r.label}
               className={`w-7 h-7 flex items-center justify-center rounded-md transition-colors text-[15px] ${
-                myReaction === r.kind ? 'bg-orange-500/25' : 'hover:bg-[#2c2d38]'
+                myReaction === r.kind ? 'bg-orange-500/25' : 'hover:bg-surface-container-highest'
               }`}
             >
               {r.kind}
@@ -140,13 +140,13 @@ function ReplyComposer({ onSubmit, placeholder = 'Write a reply…', autoFocus =
   return (
     <div className="mt-3">
       {replyingTo && (
-        <div className="flex items-center justify-between bg-[#1a1b22] border border-white/10 border-l-2 border-l-orange-500 rounded-md px-3 py-1.5 mb-1.5">
-          <p className="text-[11px] text-gray-400 truncate">
-            Replying to <span className="text-gray-200">{replyingTo}</span>
+        <div className="flex items-center justify-between bg-surface-container border border-outline border-l-2 border-l-orange-500 rounded-md px-3 py-1.5 mb-1.5">
+          <p className="text-[11px] text-on-surface-variant truncate">
+            Replying to <span className="text-on-surface">{replyingTo}</span>
           </p>
           <button
             onClick={onClearReplyingTo}
-            className="flex-none ml-2 text-gray-500 hover:text-white"
+            className="flex-none ml-2 text-on-surface-variant hover:text-on-surface"
             aria-label="Cancel reply reference"
           >
             <span className="material-symbols-outlined text-[14px]">close</span>
@@ -154,7 +154,7 @@ function ReplyComposer({ onSubmit, placeholder = 'Write a reply…', autoFocus =
         </div>
       )}
       <div className="flex items-center gap-2">
-        <div className="flex-1 bg-[#1a1b22] border border-white/10 rounded-full px-4 py-2.5 flex items-center gap-2">
+        <div className="flex-1 bg-surface-container border border-outline rounded-full px-4 py-2.5 flex items-center gap-2">
           <textarea
             id={id}
             value={text}
@@ -168,7 +168,7 @@ function ReplyComposer({ onSubmit, placeholder = 'Write a reply…', autoFocus =
                 submit()
               }
             }}
-            className="flex-1 resize-none bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none max-h-28"
+            className="flex-1 resize-none bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none max-h-28"
           />
         </div>
         <button
@@ -186,7 +186,7 @@ function ReplyComposer({ onSubmit, placeholder = 'Write a reply…', autoFocus =
         {onCancel && (
           <button
             onClick={onCancel}
-            className="flex-none w-9 h-9 rounded-full text-gray-400 hover:text-white flex items-center justify-center transition-colors"
+            className="flex-none w-9 h-9 rounded-full text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors"
             aria-label="Cancel"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
@@ -211,7 +211,7 @@ function ReplyItem({ reply, onReact, onReply, onDelete, currentUserId, depth = 0
 
         <div className={`flex-1 min-w-0 flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
           <div className={`flex items-baseline gap-2 px-1 ${isOwn ? 'flex-row-reverse' : ''}`}>
-            <span className="text-xs font-semibold text-gray-300">
+            <span className="text-xs font-semibold text-on-surface">
               {isOwn ? 'You' : reply.user_name}
             </span>
             {reply.is_admin && (
@@ -219,7 +219,7 @@ function ReplyItem({ reply, onReact, onReply, onDelete, currentUserId, depth = 0
                 Admin
               </span>
             )}
-            <span className="text-[10px] text-gray-500">
+            <span className="text-[10px] text-on-surface-variant">
               {timeAgo(reply.created_at)}
             </span>
           </div>
@@ -229,12 +229,12 @@ function ReplyItem({ reply, onReact, onReply, onDelete, currentUserId, depth = 0
               className={`px-3.5 py-2.5 rounded-lg border shadow-sm ${
                 isOwn
                   ? 'bg-orange-600/25 border-orange-500/40 rounded-tr-none'
-                  : 'bg-[#1e1f26] border-white/5 rounded-tl-none'
+                  : 'bg-surface-container border-outline rounded-tl-none'
               }`}
             >
               <p
                 className={`text-sm whitespace-pre-wrap break-words leading-relaxed ${
-                  reply.is_deleted ? 'italic text-gray-500' : isOwn ? 'text-orange-50' : 'text-gray-200'
+                  reply.is_deleted ? 'italic text-on-surface-variant' : isOwn ? 'text-on-surface' : 'text-on-surface'
                 }`}
               >
                 {reply.body}
@@ -262,7 +262,7 @@ function ReplyItem({ reply, onReact, onReply, onDelete, currentUserId, depth = 0
             {!reply.is_deleted && (
               <button
                 onClick={() => setReplying((r) => !r)}
-                className="text-[11px] text-gray-400 hover:text-orange-400 transition-colors"
+                className="text-[11px] text-on-surface-variant hover:text-orange-400 transition-colors"
               >
                 Reply
               </button>
@@ -270,7 +270,7 @@ function ReplyItem({ reply, onReact, onReply, onDelete, currentUserId, depth = 0
             {isOwn && !reply.is_deleted && (
               <button
                 onClick={() => onDelete(reply.id)}
-                className="text-[11px] text-gray-400 hover:text-red-400 transition-colors"
+                className="text-[11px] text-on-surface-variant hover:text-red-400 transition-colors"
               >
                 Delete
               </button>
@@ -372,26 +372,26 @@ function SuggestionCard({ item, onReact, currentUserId }) {
 
           <div className={`min-w-0 flex-1 flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
             <div className={`flex items-baseline gap-3 px-1 ${isOwn ? 'flex-row-reverse' : 'justify-between w-full'}`}>
-              <span className="text-xs font-semibold text-gray-300">
+              <span className="text-xs font-semibold text-on-surface">
                 {isOwn ? 'You' : item.suggested_by || 'Someone'}
               </span>
-              <span className="text-[10px] text-gray-500 flex-none">
+              <span className="text-[10px] text-on-surface-variant flex-none">
                 {timeAgo(item.created_at)}
               </span>
             </div>
 
             <div className="relative mt-1 mb-6 max-w-[85%] group">
-              <div className={`bg-[#1e1f26] border border-white/5 rounded-2xl px-4 py-3 shadow-md ${isOwn ? 'rounded-tr-[3px]' : 'rounded-tl-[3px]'}`}>
-                <p className="text-sm text-gray-200 truncate">
+              <div className={`bg-surface-container border border-outline rounded-2xl px-4 py-3 shadow-md ${isOwn ? 'rounded-tr-[3px]' : 'rounded-tl-[3px]'}`}>
+                <p className="text-sm text-on-surface truncate">
                   <span className="font-semibold">{item.title}</span>
-                  {item.author && <span className="text-gray-400"> {item.author}</span>}
+                  {item.author && <span className="text-on-surface-variant"> {item.author}</span>}
                 </p>
 
                 {item.reason && (
-                  <p className="text-[11px] text-gray-400 mt-2 line-clamp-2">{item.reason}</p>
+                  <p className="text-[11px] text-on-surface-variant mt-2 line-clamp-2">{item.reason}</p>
                 )}
 
-                <div className="flex items-center gap-2 flex-wrap mt-2 text-[11px] text-gray-500">
+                <div className="flex items-center gap-2 flex-wrap mt-2 text-[11px] text-on-surface-variant">
                   {[item.category, item.department, item.course_code].filter(Boolean).map((tag, i) => (
                     <span key={i} className="after:content-['·'] after:ml-2 last:after:content-none">
                       {tag}
@@ -418,7 +418,7 @@ function SuggestionCard({ item, onReact, currentUserId }) {
                     setReplyingTo(item.title)
                     document.getElementById(`compose-${item.id}`)?.focus()
                   }}
-                  className="flex-none w-[38px] h-[34px] bg-[#1c1d24] hover:bg-[#2f3242] border border-white/10 rounded-lg flex items-center justify-center shadow-md transition-transform active:scale-95 text-gray-100 hover:text-white"
+                  className="flex-none w-[38px] h-[34px] bg-surface-container hover:bg-surface-container-highest border border-outline rounded-lg flex items-center justify-center shadow-md transition-transform active:scale-95 text-on-surface hover:text-on-surface"
                   aria-label="Reply"
                 >
                   <span className="material-symbols-outlined text-[16px]">reply</span>
@@ -429,12 +429,12 @@ function SuggestionCard({ item, onReact, currentUserId }) {
         </div>
       </div>
 
-      <div className="border-t border-white/5 p-stack-md">
+      <div className="border-t border-outline p-stack-md">
         {loadingReplies && (
-          <p className="text-[11px] text-gray-400">Loading discussion…</p>
+          <p className="text-[11px] text-on-surface-variant">Loading discussion…</p>
         )}
         {!loadingReplies && topLevel.length === 0 && (
-          <p className="text-[11px] text-gray-400">No replies yet — start the discussion.</p>
+          <p className="text-[11px] text-on-surface-variant">No replies yet — start the discussion.</p>
         )}
         {!loadingReplies &&
           topLevel.map((reply) => (

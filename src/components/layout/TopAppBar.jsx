@@ -4,6 +4,9 @@ import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useAuth } from '../../contexts/AuthContext'
 import { useHeaderAmbient } from '../../contexts/HeaderAmbientContext'
 import OnlinePill from './OnlinePill'
+import ThemeToggle from '../ui/ThemeToggle'
+import ChristmasLights from '../christmas/ChristmasLights'
+import { isChristmasSeason } from '../../lib/season'
 
 // titleRef: optional ref forwarded to the <h1> so a page can measure its
 // real on-screen position (used by CollectionPage.jsx to land a moving
@@ -12,8 +15,11 @@ import OnlinePill from './OnlinePill'
 // title, fading in with the same progress as the title. Only used by
 // CollectionPage.jsx — every other caller omits these and gets the
 // exact same header as before.
-function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, activeTab, onTabChange }) {
+// titleClassName: optional override for the title's look (Home uses a bigger,
+// all-caps "HOME").
+function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, activeTab, onTabChange, titleClassName }) {
   const hidden = useScrollDirection()
+  const xmas = isChristmasSeason()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { ambient } = useHeaderAmbient()
@@ -48,8 +54,8 @@ function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, active
       ) : (
         <div className="absolute inset-0 -z-10 bg-surface/80 backdrop-blur-md md:hidden" />
       )}
-      <div className={`flex justify-between items-center ${iconTone}`}>
-        <div className="flex items-center gap-3">
+      <div className={`flex justify-between items-center gap-2 ${iconTone}`}>
+        <div className="flex items-center gap-3 min-w-0">
           {showBack ? (
             <button
               onClick={() => goBack(navigate)}
@@ -59,36 +65,40 @@ function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, active
               <span className={`material-symbols-outlined ${ambient ? 'text-current' : 'text-on-surface'}`}>arrow_back</span>
             </button>
           ) : (
-            <button
-              onClick={() => navigate('/profile')}
-              className="w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden flex-none"
-              aria-label="Go to profile"
-            >
-              {user?.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user.name || 'Profile'}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : ''}
-                </div>
-              )}
-            </button>
+            <span className={`relative flex-none ${xmas ? 'mx-1' : ''}`}>
+              {xmas && <ChristmasLights size={36} />}
+              <button
+                onClick={() => navigate('/profile')}
+                className="relative block w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden"
+                aria-label="Go to profile"
+              >
+                {user?.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name || 'Profile'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant">
+                    {user?.name ? user.name.charAt(0).toUpperCase() : ''}
+                  </div>
+                )}
+              </button>
+            </span>
           )}
           <h1
             ref={titleRef}
-            className="font-headline-md text-headline-md font-bold md:hidden"
+            className={`${titleClassName || 'font-headline-md text-headline-md font-bold'} truncate md:hidden`}
             style={ambient ? { opacity: titleOpacity } : undefined}
           >
             {title}
           </h1>
         </div>
 
-        <div className="flex items-center gap-stack-sm md:hidden">
+        <div className="flex items-center gap-stack-sm flex-none md:hidden">
           <OnlinePill />
+          {!ambient && <ThemeToggle />}
           {rightIcons}
         </div>
       </div>
