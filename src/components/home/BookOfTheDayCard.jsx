@@ -69,19 +69,22 @@ function coverPalette(url) {
         const pop = rgbToHsl(vr, vg, vb)
         // A grey cover has no real vivid colour: lean on a warm gold.
         if (pop[1] < 18) { pop[0] = 42; pop[1] = 55 }
+        // Yellow, lime and cyan look much brighter than other colours at the
+        // same lightness: tone them down so the white words stay readable.
+        const dim = pop[0] > 46 && pop[0] < 190 ? 10 : 0
         const baseS = clamp(base[1], 22, 70)
         resolve({
           dark: [
             hsl([base[0], baseS, clamp(base[2], 12, 20)]),
             hsl([base[0], baseS, clamp(base[2], 20, 30)]),
-            hsl([pop[0], clamp(pop[1], 40, 80), 36]),
-            hsl([pop[0], clamp(pop[1], 40, 80), 50]),
+            hsl([pop[0], clamp(pop[1], 40, 80), 36 - dim]),
+            hsl([pop[0], clamp(pop[1], 40, 80), 50 - dim]),
           ],
           light: [
             hsl([base[0], baseS, clamp(base[2], 24, 32)]),
             hsl([base[0], baseS, clamp(base[2], 32, 42)]),
-            hsl([pop[0], clamp(pop[1], 45, 85), 42]),
-            hsl([pop[0], clamp(pop[1], 45, 85), 54]),
+            hsl([pop[0], clamp(pop[1], 45, 85), 42 - dim]),
+            hsl([pop[0], clamp(pop[1], 45, 85), 54 - dim]),
           ],
         })
       } catch {
@@ -131,13 +134,13 @@ export default function BookOfTheDayCard({ title, subtitle, author, pages, views
       style={style}
     >
       <div className="botd__card">
-        <span className="botd__shine" aria-hidden="true" />
         {/* 3D book */}
         <div className="botd__bookwrap" aria-hidden="true">
           <div className="botd__book">
             <div className="botd__spine">
               <span>{title}{subtitle ? `: ${subtitle}` : ''}</span>
             </div>
+            <div className="botd__pages" />
             <div className="botd__cover">
               {showImage ? (
                 <img src={coverUrl} alt="" className="botd__img" onError={() => setCoverFailed(true)} />
@@ -176,13 +179,13 @@ export default function BookOfTheDayCard({ title, subtitle, author, pages, views
 
         {/* title / meta / pages */}
         <div className="botd__info">
-          <FitLine as="h2" min={14} className="botd__title">{title}</FitLine>
+          <FitLine as="h2" min={12} className="botd__title">{title}</FitLine>
           {(subtitle || author) && (
-            <div className="botd__meta">
-              {subtitle && <FitLine min={10}>{subtitle}</FitLine>}
+            <FitLine min={8} className="botd__meta">
+              {subtitle}
               {subtitle && author && <span className="botd__dot">•</span>}
-              {author && <FitLine min={10}>{author}</FitLine>}
-            </div>
+              {author}
+            </FitLine>
           )}
           {pages > 0 && (
             <div className="botd__rating">
