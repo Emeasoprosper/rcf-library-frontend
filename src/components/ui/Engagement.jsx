@@ -416,7 +416,8 @@ function BookOfTheDay() {
       to={`/library/${book.id}`}
       title={book.title}
       subtitle={book.category}
-      author={book.author}
+      // Some uploads have no author saved: say where the book is from instead.
+      author={book.author?.trim() || 'From RCF MOUAU Library'}
       pages={Number(book.page_count) || 0}
       views={displayViews(book)}
       coverUrl={book.thumbnail_url}
