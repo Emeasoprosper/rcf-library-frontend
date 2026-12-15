@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useHeaderAmbient } from '../../contexts/HeaderAmbientContext'
 import OnlinePill from './OnlinePill'
 import ThemeToggle from '../ui/ThemeToggle'
+import FitLine from '../ui/FitLine'
 import ChristmasLights from '../christmas/ChristmasLights'
 import { isChristmasSeason } from '../../lib/season'
 
@@ -89,10 +90,10 @@ function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, active
           )}
           <h1
             ref={titleRef}
-            className={`${titleClassName || 'font-headline-md text-headline-md font-bold'} truncate md:hidden`}
+            className={`${titleClassName || 'font-headline-md text-headline-md font-bold'} min-w-0 md:hidden`}
             style={ambient ? { opacity: titleOpacity } : undefined}
           >
-            {title}
+            <FitLine as="span" min={14}>{title}</FitLine>
           </h1>
         </div>
 

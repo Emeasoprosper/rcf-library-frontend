@@ -3,6 +3,7 @@
 // - Today at the library: cards drawn like books (coloured spine with the
 //   card number, serif title), each with real art from the library.
 // - Browse all: solid colour tiles with the cover standing up like a book.
+import FitLine from '../ui/FitLine'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { resourcesApi } from '../../services/api'
@@ -56,11 +57,11 @@ function ShelfCard({ n, item }) {
               <span className="material-symbols-outlined text-white text-[22px]">{item.icon}</span>
             )}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] truncate" style={{ color: item.accent }}>{item.label}</span>
+          <FitLine as="span" min={7} className="flex-1 text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: item.accent }}>{item.label}</FitLine>
         </div>
 
-        <h3 className="mt-3 text-white text-[21px] leading-[1.15] font-bold line-clamp-2" style={SERIF}>{item.title}</h3>
-        <p className="mt-1 text-[13px] leading-snug text-white/75 line-clamp-2">{item.body}</p>
+        <FitLine as="h3" min={14} className="mt-3 text-white text-[21px] leading-[1.25] font-bold" style={SERIF}>{item.title}</FitLine>
+        <p className="mt-1 text-[13px] leading-snug text-white/75">{item.body}</p>
 
         <div className="mt-auto pt-3">
           <button

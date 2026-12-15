@@ -94,8 +94,12 @@ html:not(.dark) .xs-glass-sheen { display: none; }
   font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
   box-shadow: 0 3px 8px -2px rgba(196, 18, 26, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
+/* On the stat tiles the whole label always shows: it shrinks with the tile. */
+.xs-ribbon--tile { right: 8px; top: -8px; padding: 0.32em 0.9em; font-size: 7px; font-size: min(9.5px, calc(6.3cqw + 0.3px)); }
+@media (max-width: 359px) { .xs-tile-icon { zoom: 0.78; } }
 /* Stat tiles: crisp white on the dark page; frosted snow-dotted white in light mode. */
 .xs-tile {
+  container-type: inline-size;
   background: linear-gradient(180deg, #ffffff, #f2f3f5); color: #141414;
   box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
 }
@@ -107,29 +111,6 @@ html:not(.dark) .xs-tile {
   border: 1px solid #e3e9f1;
   box-shadow: 0 10px 24px -16px rgba(30, 60, 110, 0.45);
 }
-/* Book of the day: deep pine to gold at night, emerald to champagne by day. */
-.xs-botd {
-  background: linear-gradient(100deg, #0b3a2b 0%, #1f4b33 26%, #6e5a22 58%, #b8913c 82%, #d2ad5a 100%);
-  border: 1px solid rgba(232, 196, 112, 0.55);
-  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 236, 180, 0.25);
-}
-html:not(.dark) .xs-botd {
-  background: linear-gradient(100deg, #17694a 0%, #2f7d4c 28%, #a68b3a 62%, #dcbc63 84%, #f0d891 100%);
-  border-color: rgba(190, 150, 60, 0.55);
-  box-shadow: 0 16px 30px -18px rgba(90, 70, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.xs-botd-shine { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 245, 210, 0.22) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat;
-  animation: xsShine 6s ease-in-out infinite; }
-@keyframes xsShine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -100% 0; } }
-.xs-banner {
-  position: absolute; z-index: 3; top: -8px; right: 16px; width: 74px; padding: 9px 4px 16px;
-  background: linear-gradient(180deg, #ef2b2b, #b80f17); color: #fff; text-align: center;
-  font-size: 11px; font-weight: 900; line-height: 1.1; text-transform: uppercase;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
-}
-.xs-banner::before { content: ''; position: absolute; left: -6px; top: 0; width: 6px; height: 8px; background: #7d070c; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 /* Verse: white card at night, warm parchment by day. */
 .xs-verse { background: #ffffff; color: #1c1c1c; box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.95); }
 html:not(.dark) .xs-verse {
@@ -223,7 +204,7 @@ html:not(.dark) .xs-quote .xs-muted { color: #1d3d5c; }
 .xs-rec { animation: xsRec 1s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .xs-bulb, .xs-bell-swing, .xs-clapper, .xs-botd-shine, .xs-deco, .xs-progress, .xs-flake,
+  .xs-bulb, .xs-bell-swing, .xs-clapper, .xs-deco, .xs-progress, .xs-flake,
   .xs-leg-a, .xs-leg-b, .xs-wave, .xs-nose-glow, .xs-sleigh-glow, .xs-hoho, .xs-ho-word, .xs-hat,
   .xs-tap, .xs-ripple, .xs-rec { animation: none !important; }
   .xs-bulb { opacity: 1; }

@@ -91,7 +91,7 @@ function BottomNav() {
               }`}
             >
               <NavIcon icon={item.icon} active={isActive} />
-              <span className="font-label-md text-label-md">{item.label}</span>
+              <span className="font-label-md text-label-md whitespace-nowrap" style={{ fontSize: 'min(13px, 3.6vw)' }}>{item.label}</span>
             </Link>
           )
         })}

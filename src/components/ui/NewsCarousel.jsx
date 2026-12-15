@@ -1,3 +1,4 @@
+import FitLine from './FitLine'
 import { useEffect, useRef, useState } from 'react'
 
 // Auto-sliding, center-peek news carousel. Each card takes ~85% of the
@@ -81,9 +82,9 @@ function NewsCarousel({ items }) {
                   {item.badge}
                 </span>
               )}
-              <h3 className="font-body-md text-body-md font-bold text-on-surface truncate leading-snug">
+              <FitLine as="h3" className="font-body-md text-body-md font-bold text-on-surface leading-snug">
                 {item.title}
-              </h3>
+              </FitLine>
               {item.body && (
                 <p className="text-[11px] text-on-surface-variant line-clamp-2 leading-tight">
                   {item.body}

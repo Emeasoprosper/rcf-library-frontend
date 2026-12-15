@@ -1,0 +1,12 @@
+.fit-line { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow-x: clip; overflow-y: visible; }
+.fit-line__in { display: inline-block; white-space: nowrap; }
+.fit-line--slide .fit-line__in { animation: fitSlide var(--fit-time, 8s) ease-in-out infinite alternate; }
+@keyframes fitSlide { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(var(--fit-shift, 0)); } }
+@media (min-width: 768px) and (hover: hover) {
+  .fit-line--slide { text-overflow: ellipsis; }
+  .fit-line--slide .fit-line__in { animation-play-state: paused; }
+  .fit-line--slide:hover .fit-line__in, .group:hover .fit-line--slide .fit-line__in { animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-line--slide, .fit-line--slide .fit-line__in { white-space: normal; animation: none; }
+}

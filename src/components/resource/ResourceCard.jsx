@@ -1,4 +1,5 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/components/resource/ResourceCard.jsx
+import FitLine from '../ui/FitLine'
 import { useState } from 'react'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
 import { getFileGradient } from '../../lib/fileGradient'
@@ -105,11 +106,11 @@ function ResourceCard({ id, title, meta, tags, thumbnailUrl, thumbnailStatus, fi
       </div>
 
       <div className="mt-2.5 flex flex-col gap-0.5 min-w-0">
-        <h3 className="truncate text-sm font-bold text-on-surface group-hover:underline">{title}</h3>
+        <FitLine as="h3" className="text-sm font-bold text-on-surface group-hover:underline">{title}</FitLine>
         {(author || year) && (
-          <p className="text-xs font-medium text-on-surface-variant truncate">
+          <FitLine min={9} className="text-xs font-medium text-on-surface-variant">
             {[author, year].filter(Boolean).join(' • ')}
-          </p>
+          </FitLine>
         )}
       </div>
 

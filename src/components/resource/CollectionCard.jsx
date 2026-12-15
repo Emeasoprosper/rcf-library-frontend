@@ -1,3 +1,4 @@
+import FitLine from '../ui/FitLine'
 import { useState, useEffect } from 'react'
 import { extractAccentColorMixedWithBlack } from '../../lib/extractAccentColor'
 
@@ -36,8 +37,8 @@ function CollectionCard({ title, author, count, coverUrl, onClick }) {
         )}
       </div>
       <div className="min-w-0 flex-grow">
-        <p className="font-body-md text-body-md font-bold text-white truncate">{title}</p>
-        {author && <p className="font-label-sm text-label-sm text-white/70 truncate">{author}</p>}
+        <FitLine className="font-body-md text-body-md font-bold text-white">{title}</FitLine>
+        {author && <FitLine min={9} className="font-label-sm text-label-sm text-white/70">{author}</FitLine>}
         {typeof count === 'number' && (
           <p className="font-label-sm text-label-sm text-white/50">
             {count} resource{count !== 1 ? 's' : ''}

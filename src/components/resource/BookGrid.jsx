@@ -1,3 +1,4 @@
+import FitLine from '../ui/FitLine'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
 
 function BookGrid({ title, items, onSeeAll, variant = 'default' }) {
@@ -53,10 +54,10 @@ function BookGrid({ title, items, onSeeAll, variant = 'default' }) {
                 </div>
 
                 <div className={`bg-surface-container-high min-w-0 ${isCompact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`}>
-                  <h4 className={`font-label-md font-bold text-on-surface truncate ${isCompact ? 'text-label-sm' : 'text-label-md'}`}>
+                  <FitLine as="h4" min={isCompact ? 10 : 11} className={`font-label-md font-bold text-on-surface ${isCompact ? 'text-label-sm' : 'text-label-md'}`}>
                     {book.title}
-                  </h4>
-                  {!isCompact && <p className="font-label-sm text-label-sm text-on-surface-variant truncate">{book.author}</p>}
+                  </FitLine>
+                  {!isCompact && <FitLine min={9} className="font-label-sm text-label-sm text-on-surface-variant">{book.author}</FitLine>}
                 </div>
               </div>
             </div>

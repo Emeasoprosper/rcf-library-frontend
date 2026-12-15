@@ -1,4 +1,5 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/components/resource/HorizontalRail.jsx
+import FitLine from '../ui/FitLine'
 import { useEffect, useRef, useState } from 'react'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
 
@@ -165,16 +166,16 @@ function HorizontalRail({ title, items, imageUrl }) {
                   </div>
 
                   <div className="bg-surface-container-high px-2 py-1.5">
-                    <h4 className="font-label-md text-label-md font-bold text-on-surface truncate">{item.title}</h4>
+                    <FitLine as="h4" className="font-label-md text-label-md font-bold text-on-surface">{item.title}</FitLine>
 
                     {progress ? (
-                      <p className="font-label-sm text-label-sm truncate">
+                      <FitLine min={9} className="font-label-sm text-label-sm">
                         <span className="text-orange-400 font-bold">{progress.percent}</span>
                         {progress.rest && <span className="text-on-surface-variant"> {progress.rest}</span>}
-                      </p>
+                      </FitLine>
                     ) : (
                       item.subtitle && (
-                        <p className="font-label-sm text-label-sm text-[#8CA0BD] truncate">{item.subtitle}</p>
+                        <FitLine min={9} className="font-label-sm text-label-sm text-[#8CA0BD]">{item.subtitle}</FitLine>
                       )
                     )}
 
@@ -194,9 +195,9 @@ function HorizontalRail({ title, items, imageUrl }) {
                             </span>
                           </span>
                         )}
-                        <span className="font-label-sm text-label-sm text-[#8CA0BD] truncate">
+                        <FitLine as="span" min={9} className="flex-1 font-label-sm text-label-sm text-[#8CA0BD]">
                           {contributorLabel}
-                        </span>
+                        </FitLine>
                       </div>
                     )}
                   </div>

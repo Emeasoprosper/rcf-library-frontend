@@ -1,12 +1,14 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/components/ui/Engagement.jsx
 // Streak, weekly goal ring, verse/tip of the day, badges and the "new badge"
 // celebration. Data comes from GET /api/engagement/me.
+import FitLine from './FitLine'
 import { useEffect, useRef, useState } from 'react'
 import { Heart, Share2, Share, X } from 'lucide-react'
 import { shareQuoteCard, isLiked, setLiked } from '../../lib/shareQuote'
 import { useFitCard } from '../../lib/fitText'
 import { loadPath, TYPES } from '../../lib/readingPath'
-import { fetchBookOfTheDay } from '../../lib/bookOfTheDay'
+import { fetchBookOfTheDay, refreshBookOfTheDay, displayViews } from '../../lib/bookOfTheDay'
+import BookOfTheDayCard from '../home/BookOfTheDayCard'
 import { isChristmasSeason } from '../../lib/season'
 import { useTheme } from '../../contexts/ThemeContext'
 import { Link } from 'react-router-dom'
@@ -392,75 +394,47 @@ export function BadgeUnlocked({ badges, onClose }) {
   )
 }
 
-const compactCount = (n) => {
-  const v = Number(n) || 0
-  if (v >= 1e6) return `${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`
-  if (v >= 1e3) return `${(v / 1e3).toFixed(1).replace(/\.0$/, '')}k`
-  return String(v)
-}
-
-// One library book per day (same for everyone): pine-to-gold card with a red
-// "Book of the day" ribbon hanging off the top corner. The card's texture
-// changes with light/dark mode (.xs-botd in christmas.css).
+// One library book per day (same for everyone). The card shows the saved pick
+// at once, then quietly updates its view count from the book list.
 function BookOfTheDay() {
   const [book, setBook] = useState(null)
-  const [coverFailed, setCoverFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    fetchBookOfTheDay((p) => resourcesApi.list(p))
-      .then((b) => { if (!cancelled && b) setBook(b) })
+    const list = (p) => resourcesApi.list(p)
+    const show = (b) => { if (!cancelled && b) setBook(b) }
+    fetchBookOfTheDay(list)
+      .then((b) => { show(b); return refreshBookOfTheDay(list) })
+      .then(show)
       .catch(() => {})
     return () => { cancelled = true }
   }, [])
 
   if (!book) return null
-  const subtitle = [book.category, book.author].filter(Boolean).join(' • ')
   return (
-    <Link
+    <BookOfTheDayCard
       to={`/library/${book.id}`}
-      className="xs-botd group rcf-lift relative mt-2 rounded-2xl p-3 pr-[92px] flex gap-3.5 items-center text-white"
-    >
-      <span className="xs-botd-shine rounded-[inherit]" aria-hidden="true" />
-      <span className="xs-banner">Book<br />of the<br />day</span>
-      <span className="relative flex-none w-[60px] h-[88px] rounded-[5px] overflow-hidden -rotate-3 shadow-[6px_10px_18px_rgba(0,0,0,0.5)] bg-[#0b3a2b] ring-1 ring-white/20 flex items-center justify-center">
-        {book.thumbnail_url && !coverFailed ? (
-          <img src={book.thumbnail_url} alt="" className="w-full h-full object-cover" onError={() => setCoverFailed(true)} />
-        ) : (
-          <span className="material-symbols-outlined text-white/80 text-[28px]">menu_book</span>
-        )}
-      </span>
-      <div className="relative min-w-0 flex-1 [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
-        <p className="text-[18px] md:text-[22px] font-extrabold leading-tight line-clamp-2">{book.title}</p>
-        {subtitle && <p className="mt-0.5 text-[12.5px] text-white/85 truncate">{subtitle}</p>}
-        {Number(book.page_count) > 0 && (
-          <p className="mt-1.5 inline-flex items-center gap-1 text-[12px] text-white/90">
-            <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>auto_stories</span>
-            {book.page_count} pages
-          </p>
-        )}
-      </div>
-      <span className="absolute right-3 bottom-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-white/95 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
-        <span className="material-symbols-outlined text-[17px]">visibility</span>
-        {compactCount(book.view_count)}
-      </span>
-    </Link>
+      title={book.title}
+      subtitle={book.category}
+      author={book.author}
+      pages={Number(book.page_count) || 0}
+      views={displayViews(book)}
+      coverUrl={book.thumbnail_url}
+    />
   )
 }
-
-const RIBBON_FIT = { maxWidth: 'calc(100% - 16px)', overflow: 'hidden', textOverflow: 'ellipsis' }
 
 // Home stat tiles (white at night, frosted by day: .xs-tile).
 function HomeStreakTile({ streak }) {
   const alive = streak.current > 0
   return (
     <Link to="/achievements" aria-label={`Daily reading streak: ${streak.current} days`} className="xs-tile rcf-lift relative rounded-2xl pl-2 pr-2.5 pt-5 pb-3 flex items-center gap-1 min-w-0">
-      <span className="xs-ribbon" style={{ right: 8, top: -8, ...RIBBON_FIT }}>Daily reading streak</span>
-      <span className="flex-none"><AnimatedFlame size={40} lit={alive || streak.readToday} /></span>
-      <p className="min-w-0 truncate leading-none">
-        <span className="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight">{streak.current}</span>{' '}
-        <span className="text-[14px] sm:text-[17px] font-medium">{streak.current === 1 ? 'DAY' : 'DAYS'}</span>
-      </p>
+      <span className="xs-ribbon xs-ribbon--tile">Daily reading streak</span>
+      <span className="xs-tile-icon flex-none"><AnimatedFlame size={40} lit={alive || streak.readToday} /></span>
+      <FitLine min={10} className="flex-1 leading-none text-[28px] sm:text-[32px]">
+        <span className="font-display font-extrabold tracking-tight">{streak.current}</span>{' '}
+        <span className="text-[0.52em] font-medium">{streak.current === 1 ? 'DAY' : 'DAYS'}</span>
+      </FitLine>
     </Link>
   )
 }
@@ -481,8 +455,8 @@ function HomeGoalTile({ week }) {
   return (
     <Link to="/achievements" aria-label={`Weekly reading goal: ${week.done} of ${week.goal}`} className="xs-tile rcf-lift relative rounded-2xl pl-2.5 pr-2.5 pt-5 pb-3 flex items-center gap-2 min-w-0 overflow-visible">
       {celebrate && <Confetti count={12} />}
-      <span className="xs-ribbon" style={{ right: 8, top: -8, ...RIBBON_FIT }}>Weekly reading goal</span>
-      <span className={`relative flex-none ${hit ? 'rcf-goal-glow' : ''}`} style={{ width: size, height: size }}>
+      <span className="xs-ribbon xs-ribbon--tile">Weekly reading goal</span>
+      <span className={`xs-tile-icon relative flex-none ${hit ? 'rcf-goal-glow' : ''}`} style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <circle cx={size / 2} cy={size / 2} r={r} stroke="#d5d9df" strokeWidth={stroke} fill="none" />
           <circle
@@ -502,10 +476,10 @@ function HomeGoalTile({ week }) {
           {hit ? <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}>check</span> : `${Math.round(target * 100)}%`}
         </span>
       </span>
-      <p className="min-w-0 truncate leading-none">
-        <span className="font-display text-[22px] sm:text-[26px] font-extrabold tracking-tight">{week.done}/{week.goal}</span>{' '}
-        <span className="text-[13px] sm:text-[16px] font-medium">BOOKS</span>
-      </p>
+      <FitLine min={10} className="flex-1 leading-none text-[22px] sm:text-[26px]">
+        <span className="font-display font-extrabold tracking-tight">{week.done}/{week.goal}</span>{' '}
+        <span className="text-[0.6em] font-medium">BOOKS</span>
+      </FitLine>
     </Link>
   )
 }
@@ -529,7 +503,7 @@ function DailySlide({ slide, xmas, dark }) {
           {slide.text}
         </p>
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-          <p className="font-extrabold text-[15px] md:text-[16px] truncate">{slide.by}</p>
+          <FitLine min={7} className="flex-1 font-extrabold text-[15px] md:text-[16px]">{slide.by}</FitLine>
           <QuoteActions small id={slide.id} text={slide.text} by={slide.by} cardRef={ref} tone={!verse && dark ? 'navy' : 'light'} />
         </div>
       </div>
@@ -583,10 +557,21 @@ function DailyCarousel() {
   useEffect(() => {
     const id = setTimeout(() => {
       if (document.hidden || start.current !== null) setCycle((c) => c + 1)
-      else go(pos + 1)
+      else go(Math.min(pos + 1, n))
     }, ROTATE_MS)
     return () => clearTimeout(id)
-  }, [pos, cycle])
+  }, [pos, cycle, n])
+
+  // The browser can skip transitionend (reduced motion, interrupted slide).
+  // Jump back from the copy anyway, or the cards would slide out of view.
+  useEffect(() => {
+    if (pos < n) return undefined
+    const id = setTimeout(() => {
+      setAnimate(false)
+      setPos(pos - n)
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [pos, n])
 
   const onTransitionEnd = (e) => {
     if (e.target !== e.currentTarget) return
@@ -609,7 +594,7 @@ function DailyCarousel() {
     start.current = null
     const d = drag
     setDrag(0)
-    if (d < -50) go(pos + 1)
+    if (d < -50) go(Math.min(pos + 1, n))
     else if (d > 50) prev()
   }
 
@@ -670,10 +655,10 @@ function ReadingPathCard() {
     >
       <span className="w-2 flex-none" style={{ background: '#d9a441' }} aria-hidden="true" />
       <div className="min-w-0 flex-1 px-4 py-3.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] opacity-60">RCF Library · Reader card</p>
-        <p className="mt-1 text-[19px] font-bold leading-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+        <FitLine min={7} className="text-[10px] font-bold uppercase tracking-[0.22em] opacity-60">RCF Library · Reader card</FitLine>
+        <FitLine min={12} className="mt-1 text-[19px] font-bold leading-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
           {type ? type.title : 'What should you read next?'}
-        </p>
+        </FitLine>
         <p className="text-[13px] opacity-75 mt-0.5">
           {type ? 'Your shelves and reading log are ready.' : 'Answer five questions and get books picked for you.'}
         </p>

@@ -1,4 +1,5 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/pages/Home.jsx
+import FitLine from '../components/ui/FitLine'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import TopAppBar from '../components/layout/TopAppBar'
@@ -125,11 +126,11 @@ function ContinueCard({ item, kind, progressLabel, onClick }) {
       </div>
 
       <div className="flex flex-col gap-1 min-w-0">
-        <h3 className="font-bold text-white text-lg tracking-tight truncate">{item.title}</h3>
-        <p className="text-white/70 font-medium text-xs tracking-wide truncate">
+        <FitLine as="h3" min={12} className="font-bold text-white text-lg tracking-tight">{item.title}</FitLine>
+        <FitLine min={9} className="text-white/70 font-medium text-xs tracking-wide">
           {item.author ? `${item.author} ` : ''}
           <span className="text-white/50">•</span> {progressLabel}
-        </p>
+        </FitLine>
         <div className="w-full bg-white/15 h-1.5 rounded-full mt-2 overflow-hidden relative">
           <div
             className="bg-white/80 h-full rounded-full transition-all duration-300"
