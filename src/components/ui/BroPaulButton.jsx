@@ -12,6 +12,7 @@ import { useLocation } from 'react-router-dom'
 import { communityApi } from '../../services/api'
 import SantaHat from '../christmas/SantaHat'
 import { isChristmasSeason } from '../../lib/season'
+import { useAudioPlayer } from '../../lib/audioPlayer'
 
 const SIZE = 60
 const EDGE = 14
@@ -51,7 +52,8 @@ const write = (key, value, store = localStorage) => {
   try { store.setItem(key, JSON.stringify(value)) } catch { /* storage blocked */ }
 }
 
-const clampY = (y) => Math.min(Math.max(y, TOP_CLEARANCE), Math.max(window.innerHeight - SIZE - BOTTOM_CLEARANCE, TOP_CLEARANCE))
+const PLAYER_BAR = 64 // the now-playing bar's height
+const clampY = (y, lift = 0) => Math.min(Math.max(y, TOP_CLEARANCE), Math.max(window.innerHeight - SIZE - BOTTOM_CLEARANCE - lift, TOP_CLEARANCE))
 
 function WhatsAppGlyph({ className }) {
   return (
@@ -82,6 +84,7 @@ function BroPaulButton() {
   const [firstLine] = useState(() => Math.floor(Math.random() * LINES.length))
   const lineIndex = useRef(firstLine)
 
+  const lift = useAudioPlayer().started ? PLAYER_BAR : 0
   const hidden = HIDDEN.some((re) => re.test(pathname))
   const xmas = isChristmasSeason()
 
@@ -205,7 +208,7 @@ function BroPaulButton() {
   const w = window.innerWidth
   const restX = pos.side === 'left' ? (tucked ? -SIZE / 2 : EDGE) : tucked ? w - SIZE / 2 : w - SIZE - EDGE
   const x = drag ? drag.x : restX
-  const y = drag ? drag.y : clampY(pos.y)
+  const y = drag ? drag.y : clampY(pos.y, lift)
   const bubbleOnLeft = (drag ? drag.x + SIZE / 2 > w / 2 : pos.side === 'right')
 
   return (

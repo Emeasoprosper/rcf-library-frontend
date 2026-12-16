@@ -5,7 +5,7 @@ import BottomNav from '../components/layout/BottomNav'
 import HorizontalRail from '../components/resource/HorizontalRail'
 import ResourceCard from '../components/resource/ResourceCard'
 import { resourcesApi, analyticsApi, externalApi } from '../services/api'
-import AudiobookPlayer from '../components/ui/AudiobookPlayer'
+import { openAudiobook } from '../lib/audioPlayer'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../lib/mediaKind'
 import { useAuth } from '../contexts/AuthContext'
 import { GettingStarted, BrowseTile, BROWSE_COLORS } from '../components/search/SearchDiscover'
@@ -323,7 +323,6 @@ function Search() {
   const [importing, setImporting] = useState({})
   const [extTextbooks, setExtTextbooks] = useState([])
   const [extAudio, setExtAudio] = useState([])
-  const [listening, setListening] = useState(null) // audiobook item being played
 
   useEffect(() => {
     setRecents(loadRecents())
@@ -669,7 +668,7 @@ function Search() {
                     </p>
                     <div className="flex flex-col gap-4">
                       {extAudio.map((item) => (
-                        <ExternalBookCard key={item.librivoxId} item={item} onListen={() => setListening(item)} />
+                        <ExternalBookCard key={item.librivoxId} item={item} onListen={() => openAudiobook(item)} />
                       ))}
                     </div>
                   </div>
@@ -772,7 +771,6 @@ function Search() {
         )}
       </main>
 
-      {listening && <AudiobookPlayer item={listening} onClose={() => setListening(null)} />}
 
       <BottomNav />
     </div>

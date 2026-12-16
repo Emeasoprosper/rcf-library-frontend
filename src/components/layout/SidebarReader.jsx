@@ -11,6 +11,7 @@ import { getOffline, saveReadingProgress } from '../../lib/offlineStorage'
 import { useActiveResource } from '../../contexts/ActiveResourceContext'
 import { extractAccentColorMixedWithBlack } from '../../lib/extractAccentColor'
 import ReaderSettingsPanel from '../resource/ReaderSettingsPanel'
+import { audio as sharedAudio, closePlayer, cycleSleep, cycleSpeed, loadResource, togglePlay as toggleAudio, useAudioPlayer } from '../../lib/audioPlayer'
 
 // This panel is part of the desktop layout, so pdf.js (large) is only
 // downloaded when it actually opens a PDF, not with every page of the app.
@@ -127,9 +128,6 @@ function formatTime(seconds) {
   const s = Math.floor(seconds % 60)
   return `${m}:${s.toString().padStart(2, '0')}`
 }
-
-const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2]
-const SLEEP_OPTIONS = [null, 15, 30, 45, 60]
 
 function PdfMiniReader({ resource }) {
   const containerRef = useRef(null)
@@ -303,12 +301,15 @@ function PdfMiniReader({ resource }) {
 }
 
 function MediaMiniPlayer({ resource, kind }) {
-  const mediaRef = useRef(kind === 'video' ? null : null)
+  // The <video> here, or the app's shared audio player, which carries on when
+  // this panel is collapsed or shows something else.
+  const mediaRef = useRef(null)
+  const player = useAudioPlayer()
+  const { closeResource } = useActiveResource()
   const [mediaUrl, setMediaUrl] = useState(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [speed, setSpeed] = useState(1)
   const [bgGradient, setBgGradient] = useState(null)
   const [waveformPeaks, setWaveformPeaks] = useState(null)
   const waveformRef = useRef(null)
@@ -331,14 +332,28 @@ function MediaMiniPlayer({ resource, kind }) {
     async function load() {
       const offlineEntry = await getOffline(resource.id)
       if (cancelled) return
+      if (kind === 'audio') {
+        setMediaUrl(loadResource(resource, offlineEntry?.blob))
+        return
+      }
       setMediaUrl(offlineEntry ? URL.createObjectURL(offlineEntry.blob) : resourcesApi.streamUrl(resource.id))
     }
     load()
-  }, [resource.id])
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resource.id, kind])
+
+  // The player moved on to something else (an audiobook, say) or was stopped:
+  // this panel no longer has anything to show.
+  const isLoaded = kind !== 'audio' || !mediaUrl || (player.track?.kind === 'resource' && player.track.id === resource.id)
+  useEffect(() => {
+    if (!isLoaded) closeResource()
+  }, [isLoaded, closeResource])
 
   useEffect(() => {
-    return () => { if (mediaUrl?.startsWith('blob:')) URL.revokeObjectURL(mediaUrl) }
-  }, [mediaUrl])
+    // The shared player looks after its own audio file.
+    return () => { if (kind !== 'audio' && mediaUrl?.startsWith('blob:')) URL.revokeObjectURL(mediaUrl) }
+  }, [mediaUrl, kind])
 
   useEffect(() => {
     if (kind !== 'audio' || !mediaUrl) return
@@ -409,36 +424,47 @@ function MediaMiniPlayer({ resource, kind }) {
   }, [isDraggingWaveform, duration])
 
   useEffect(() => {
+    if (kind === 'audio' && mediaUrl) {
+      // It may already be playing: show where it has got to.
+      mediaRef.current = sharedAudio
+      setIsPlaying(!sharedAudio.paused)
+      setCurrentTime(sharedAudio.currentTime || 0)
+      setDuration(isFinite(sharedAudio.duration) ? sharedAudio.duration : 0)
+    }
     const el = mediaRef.current
     if (!el) return
-    function onLoaded() { setDuration(el.duration || 0) }
+    function onLoaded() { setDuration(isFinite(el.duration) ? el.duration : 0) }
     function onTime() { if (!isDraggingWaveform) setCurrentTime(el.currentTime || 0) }
     function onPlay() { setIsPlaying(true) }
     function onPause() {
       setIsPlaying(false)
-      if (duration) resourcesApi.updateProgress(resource.id, Math.round((el.currentTime / duration) * 100)).catch(() => {})
+      if (kind !== 'audio' && duration) resourcesApi.updateProgress(resource.id, Math.round((el.currentTime / duration) * 100)).catch(() => {})
     }
     el.addEventListener('loadedmetadata', onLoaded)
+    el.addEventListener('durationchange', onLoaded)
     el.addEventListener('timeupdate', onTime)
     el.addEventListener('play', onPlay)
     el.addEventListener('pause', onPause)
     return () => {
       el.removeEventListener('loadedmetadata', onLoaded)
+      el.removeEventListener('durationchange', onLoaded)
       el.removeEventListener('timeupdate', onTime)
       el.removeEventListener('play', onPlay)
       el.removeEventListener('pause', onPause)
     }
-  }, [mediaUrl, duration, resource.id])
+  }, [mediaUrl, duration, resource.id, kind, isDraggingWaveform])
 
   useEffect(() => {
-    if (!isPlaying || !duration) return
+    // (The shared player saves audio progress itself.)
+    if (kind === 'audio' || !isPlaying || !duration) return
     const interval = setInterval(() => {
       resourcesApi.updateProgress(resource.id, Math.round((mediaRef.current.currentTime / duration) * 100)).catch(() => {})
     }, 10000)
     return () => clearInterval(interval)
-  }, [isPlaying, duration, resource.id])
+  }, [isPlaying, duration, resource.id, kind])
 
   function togglePlay() {
+    if (kind === 'audio') return toggleAudio()
     const el = mediaRef.current
     if (!el) return
     if (el.paused) el.play().catch(() => {}); else el.pause()
@@ -448,33 +474,6 @@ function MediaMiniPlayer({ resource, kind }) {
     if (!el) return
     el.currentTime = Math.min(Math.max(0, el.currentTime + sec), duration || 0)
   }
-  function cycleSpeed() {
-    const idx = SPEED_OPTIONS.indexOf(speed)
-    const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]
-    setSpeed(next)
-    if (mediaRef.current) mediaRef.current.playbackRate = next
-  }
-
-  const sleepTimeoutRef = useRef(null)
-  const [sleepMinutes, setSleepMinutes] = useState(null)
-
-  function cycleSleepTimer() {
-    const idx = SLEEP_OPTIONS.indexOf(sleepMinutes)
-    const next = SLEEP_OPTIONS[(idx + 1) % SLEEP_OPTIONS.length]
-    setSleepMinutes(next)
-    if (sleepTimeoutRef.current) clearTimeout(sleepTimeoutRef.current)
-    if (next) {
-      sleepTimeoutRef.current = setTimeout(() => {
-        mediaRef.current?.pause()
-        setSleepMinutes(null)
-      }, next * 60 * 1000)
-    }
-  }
-
-  useEffect(() => {
-    return () => { if (sleepTimeoutRef.current) clearTimeout(sleepTimeoutRef.current) }
-  }, [])
-
   const videoContainerRef = useRef(null)
   const [videoRotation, setVideoRotation] = useState(0)
 
@@ -521,7 +520,6 @@ function MediaMiniPlayer({ resource, kind }) {
   // of forcing the column taller than its container.
   return (
     <div className="h-full p-4 flex flex-col gap-2 overflow-hidden" style={{ background: bgGradient || undefined }}>
-      {mediaUrl && <audio ref={mediaRef} src={mediaUrl} className="hidden" />}
       <div className="flex-1 min-h-0 rounded-xl overflow-hidden bg-surface-container-high border border-outline flex items-center justify-center">
         {resource.thumbnail_url ? (
           <img src={resource.thumbnail_url} alt="" className="w-full h-full object-cover" />
@@ -578,12 +576,12 @@ function MediaMiniPlayer({ resource, kind }) {
         </button>
       </div>
       <div className="flex-none flex items-center justify-center gap-2">
-        <button onClick={cycleSleepTimer} className="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high border border-outline text-label-sm font-label-sm text-on-surface">
+        <button onClick={cycleSleep} className="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high border border-outline text-label-sm font-label-sm text-on-surface">
           <span className="material-symbols-outlined text-[14px]">bedtime</span>
-          {sleepMinutes ? `${sleepMinutes}m` : 'Sleep'}
+          {player.sleepMinutes ? `${player.sleepMinutes}m` : 'Sleep'}
         </button>
         <button onClick={cycleSpeed} className="px-3 py-1 rounded-full bg-surface-container-high border border-outline text-label-sm font-label-sm text-on-surface">
-          {speed}x
+          {player.rate}x
         </button>
       </div>
     </div>
@@ -595,11 +593,26 @@ function SidebarReader() {
   if (!activeResource) return null
   const kind = getViewerKind(activeResource.file_type)
 
+  function close() {
+    if (kind === 'audio') closePlayer()
+    closeResource()
+  }
+
   return (
     <div className="relative flex flex-col h-full">
+      {kind === 'audio' && (
+        <button
+          onClick={closeResource}
+          className="absolute top-2 right-12 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-surface-container border border-outline shadow-lg hover:bg-surface-container-high text-on-surface"
+          aria-label="Collapse and keep playing"
+          title="Collapse and keep playing"
+        >
+          <span className="material-symbols-outlined text-[20px]">expand_more</span>
+        </button>
+      )}
       <button
         data-tour="mini-close"
-        onClick={closeResource}
+        onClick={close}
         className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-surface-container border border-outline shadow-lg hover:bg-surface-container-high text-on-surface"
         aria-label="Close"
       >

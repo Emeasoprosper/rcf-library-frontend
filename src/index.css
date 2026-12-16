@@ -247,6 +247,20 @@ body {
 :root.admin-mode.admin-inspect {
   --sb-right: 28rem;
 }
+/* The now-playing bar is showing: pages get room to scroll clear of it, and
+   full-height readers end above it. */
+:root.rcf-has-bar {
+  --rcf-bar: 76px;
+}
+:root.rcf-has-bar body {
+  padding-bottom: var(--rcf-bar);
+}
+:root.rcf-has-bar body:has(.rcf-reader-page) {
+  padding-bottom: 0;
+}
+.rcf-reader-page {
+  height: calc(100vh - var(--rcf-bar, 0px));
+}
 
 /*
   Motion system. Page entrance: each page's <main> only fades (opacity never

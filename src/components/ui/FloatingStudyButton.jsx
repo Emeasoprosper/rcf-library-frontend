@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePresence } from '../../contexts/PresenceContext'
+import { useAudioPlayer } from '../../lib/audioPlayer'
 
 const HIDDEN_PREFIXES = ['/reading-space', '/signin', '/splash', '/complete-profile', '/admin']
 const STORAGE_KEY = 'rcf_study_btn_pos'
@@ -9,9 +10,10 @@ const SIZE = 56
 const EDGE = 16
 const TOP_CLEARANCE = 80
 const NAV_CLEARANCE = 96
+const PLAYER_BAR = 64 // the now-playing bar's height
 
-function clampY(y) {
-  const max = window.innerHeight - SIZE - NAV_CLEARANCE
+function clampY(y, lift = 0) {
+  const max = window.innerHeight - SIZE - NAV_CLEARANCE - lift
   return Math.min(Math.max(y, TOP_CLEARANCE), Math.max(max, TOP_CLEARANCE))
 }
 
@@ -30,6 +32,7 @@ function FloatingStudyButton() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const presence = usePresence()
+  const lift = useAudioPlayer().started ? PLAYER_BAR : 0
   const [pos, setPos] = useState(loadPos)
   const [drag, setDrag] = useState(null)
   const gesture = useRef(null)
@@ -88,8 +91,8 @@ function FloatingStudyButton() {
   const style = drag
     ? { left: drag.x, top: drag.y }
     : pos.side === 'left'
-      ? { left: EDGE, top: clampY(pos.y) }
-      : { right: EDGE, top: clampY(pos.y) }
+      ? { left: EDGE, top: clampY(pos.y, lift) }
+      : { right: EDGE, top: clampY(pos.y, lift) }
 
   return (
     <button

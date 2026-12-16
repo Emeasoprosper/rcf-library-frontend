@@ -23,6 +23,7 @@ import PushPermissionAsk from './components/ui/PushPermissionAsk'
 import DownloadFx from './components/ui/DownloadFx'
 import TransferFx from './components/ui/TransferFx'
 import FeedbackPrompt from './components/ui/FeedbackPrompt'
+import NowPlayingBar from './components/ui/NowPlayingBar'
 import BroPaulButton from './components/ui/BroPaulButton'
 import NetworkStatusBanner from './components/ui/NetworkStatusBanner'
 import { PresenceProvider } from './contexts/PresenceContext'
@@ -69,6 +70,7 @@ function App() {
             <TransferFx />
             {!standalone && <FeedbackPrompt />}
             {!standalone && <BroPaulButton />}
+            <NowPlayingBar />
             <LeaveSiteDialog />
             {!standalone && (xmas ? <AmbientSanta /> : <AmbientOwl />)}
             {xmas && <Snowfall />}

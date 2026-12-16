@@ -1,5 +1,6 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/hooks/usePopupMusic.js
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { holdForOtherSound } from '../lib/audioPlayer'
 
 // Plays a track while a popup is on screen and stops it the moment the
 // popup goes away. Browsers refuse sound until the person has tapped
@@ -24,6 +25,7 @@ export default function usePopupMusic(src, { active = true, loop = true, volume 
 
     let cancelled = false
     let resumeAfterHidden = false
+    let release = null // lets the person's own audio carry on afterwards
     setFailed(false)
     setBlocked(false)
 
@@ -37,7 +39,11 @@ export default function usePopupMusic(src, { active = true, loop = true, volume 
       if (!cancelled) audio.play().catch(() => {})
     }
 
-    const onPlaying = () => { setPlaying(true); setBlocked(false) }
+    const onPlaying = () => {
+      if (!release) release = holdForOtherSound()
+      setPlaying(true)
+      setBlocked(false)
+    }
     const onPause = () => setPlaying(false)
     const onError = () => { setFailed(true); setPlaying(false) }
     const onVisibility = () => {
@@ -77,6 +83,7 @@ export default function usePopupMusic(src, { active = true, loop = true, volume 
       audio.load()
       audioRef.current = null
       setPlaying(false)
+      release?.()
     }
   }, [src, active, loop, volume])
 

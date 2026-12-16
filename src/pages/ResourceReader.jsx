@@ -15,6 +15,7 @@ import DownloadGateModal from '../components/ui/DownloadGateModal'
 import ReaderSettingsPanel from '../components/resource/ReaderSettingsPanel'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
+import { audio as sharedAudio, cycleSleep, cycleSpeed as cycleAudioSpeed, loadResource, togglePlay as toggleAudio, useAudioPlayer } from '../lib/audioPlayer'
 
 GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -70,7 +71,6 @@ const VIDEO_SUBTYPE_LABEL = {
 }
 
 const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2]
-const SLEEP_OPTIONS = [null, 15, 30, 45, 60]
 
 // Small fixed banner shown when the user is offline (playing from a
 // downloaded copy if one exists) or when a network fetch is taking
@@ -119,7 +119,10 @@ function ResourceReader() {
   const [filmstripOpen, setFilmstripOpen] = useState(true)
   const [readingMode, setReadingMode] = useState('vertical')
 
+  // The <video> here, or the app's shared audio player (lib/audioPlayer.js),
+  // which carries on playing after this page is closed.
   const mediaRef = useRef(null)
+  const player = useAudioPlayer()
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [mediaDuration, setMediaDuration] = useState(0)
@@ -132,8 +135,6 @@ function ResourceReader() {
   const [videoContainerSize, setVideoContainerSize] = useState({ w: 0, h: 0 })
 
   const [waveformPeaks, setWaveformPeaks] = useState(null)
-  const [sleepMinutes, setSleepMinutes] = useState(null)
-  const sleepTimeoutRef = useRef(null)
   const waveformRef = useRef(null)
   const [isDraggingWaveform, setIsDraggingWaveform] = useState(false)
 
@@ -269,7 +270,9 @@ function ResourceReader() {
           pdfRef.current = pdf
           setNumPages(pdf.numPages)
           canvasRefs.current = new Array(pdf.numPages).fill(null)
-        } else if (kind === 'audio' || kind === 'video') {
+        } else if (kind === 'audio') {
+          setMediaUrl(loadResource(resourceData, offlineEntry?.blob))
+        } else if (kind === 'video') {
           if (offlineEntry) {
             setMediaUrl(URL.createObjectURL(offlineEntry.blob))
           } else {
@@ -283,7 +286,7 @@ function ResourceReader() {
           // above. Related items are supplementary — gated on
           // navigator.onLine and now fully isolated so a failure here
           // can never take down actual playback.
-          if (kind === 'video' && navigator.onLine) {
+          if (navigator.onLine) {
             try {
               const relatedRes = await resourcesApi.list({ sort: 'popular', pageSize: 30 })
               if (cancelled) return
@@ -408,8 +411,10 @@ function ResourceReader() {
 
   useEffect(() => {
     return () => {
-      if (mediaUrl?.startsWith('blob:')) URL.revokeObjectURL(mediaUrl)
+      // The shared player looks after its own audio file.
+      if (viewerKind !== 'audio' && mediaUrl?.startsWith('blob:')) URL.revokeObjectURL(mediaUrl)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaUrl])
 
   const isRenderingPagesRef = useRef(false)
@@ -646,11 +651,21 @@ function ResourceReader() {
   }, [mediaUrl])
 
   useEffect(() => {
+    if (viewerKind === 'audio' && mediaUrl) {
+      // It may already be playing: show where it has got to.
+      mediaRef.current = sharedAudio
+      setIsPlaying(!sharedAudio.paused)
+      setCurrentTime(sharedAudio.currentTime || 0)
+      setMediaDuration(isFinite(sharedAudio.duration) ? sharedAudio.duration : 0)
+      setMediaReady(sharedAudio.readyState >= 3)
+    }
     const el = mediaRef.current
     if (!el || (viewerKind !== 'audio' && viewerKind !== 'video')) return
 
     function handleDurationValue() {
-      if (!isFinite(el.duration)) {
+      if (viewerKind === 'audio') {
+        setMediaDuration(isFinite(el.duration) ? el.duration : 0)
+      } else if (!isFinite(el.duration)) {
         el.currentTime = 1e101
         const onSeeked = () => {
           el.removeEventListener('timeupdate', onSeeked)
@@ -694,14 +709,16 @@ function ResourceReader() {
       el.removeEventListener('waiting', onWaiting)
       el.removeEventListener('playing', onPlaying)
     }
-  }, [mediaUrl, viewerKind, isDraggingWaveform])
+    // `loading`: the <video> only exists once loading is over.
+  }, [mediaUrl, viewerKind, isDraggingWaveform, loading])
 
   useEffect(() => {
-    if (mediaRef.current) mediaRef.current.playbackRate = playbackRate
-  }, [mediaUrl, playbackRate])
+    if (viewerKind === 'video' && mediaRef.current) mediaRef.current.playbackRate = playbackRate
+  }, [mediaUrl, playbackRate, viewerKind, loading])
 
   useEffect(() => {
-    if ((viewerKind !== 'audio' && viewerKind !== 'video') || !isPlaying || !mediaDuration) return
+    // (The shared player saves audio progress itself.)
+    if (viewerKind !== 'video' || !isPlaying || !mediaDuration) return
     const interval = setInterval(() => {
       const el = mediaRef.current
       if (!el) return
@@ -713,7 +730,7 @@ function ResourceReader() {
 
   useEffect(() => {
     const el = mediaRef.current
-    if (!el || (viewerKind !== 'audio' && viewerKind !== 'video')) return
+    if (!el || viewerKind !== 'video') return
     function onPauseSave() {
       if (!mediaDuration) return
       const percent = Math.min(100, Math.round((el.currentTime / mediaDuration) * 100))
@@ -721,9 +738,10 @@ function ResourceReader() {
     }
     el.addEventListener('pause', onPauseSave)
     return () => el.removeEventListener('pause', onPauseSave)
-  }, [mediaUrl, viewerKind, mediaDuration, id])
+  }, [mediaUrl, viewerKind, mediaDuration, id, loading])
 
   function togglePlay() {
+    if (viewerKind === 'audio') return toggleAudio()
     const el = mediaRef.current
     if (!el) return
     if (el.paused) el.play().catch(() => {})
@@ -859,24 +877,6 @@ function ResourceReader() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDraggingWaveform, mediaDuration])
-
-  function cycleSleepTimer() {
-    const idx = SLEEP_OPTIONS.indexOf(sleepMinutes)
-    const next = SLEEP_OPTIONS[(idx + 1) % SLEEP_OPTIONS.length]
-    setSleepMinutes(next)
-
-    if (sleepTimeoutRef.current) clearTimeout(sleepTimeoutRef.current)
-    if (next) {
-      sleepTimeoutRef.current = setTimeout(() => {
-        mediaRef.current?.pause()
-        setSleepMinutes(null)
-      }, next * 60 * 1000)
-    }
-  }
-
-  useEffect(() => {
-    return () => { if (sleepTimeoutRef.current) clearTimeout(sleepTimeoutRef.current) }
-  }, [])
 
   useEffect(() => {
     if (!isDesktop || !resource) return
@@ -1102,6 +1102,7 @@ function ResourceReader() {
   }
 
   if (viewerKind === 'audio') {
+    const canTap = mediaReady || Boolean(player.error) // after a failure, play means try again
     return (
       <div
         className="h-screen overflow-hidden bg-background flex flex-col px-margin-mobile py-stack-md"
@@ -1156,6 +1157,8 @@ function ResourceReader() {
             </p>
           </div>
 
+          {player.error && <p className="text-xs text-red-400 text-center flex-shrink-0">{player.error}</p>}
+
           <div data-tour="audio-seek" className="w-full flex-shrink-0">
             {waveformPeaks ? (
               <div
@@ -1196,12 +1199,12 @@ function ResourceReader() {
               <span className="material-symbols-outlined text-3xl">replay_10</span>
             </button>
             <button
-              onClick={mediaReady ? togglePlay : undefined}
+              onClick={canTap ? togglePlay : undefined}
               className="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center"
-              aria-label={!mediaReady ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
-              disabled={!mediaReady}
+              aria-label={!canTap ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
+              disabled={!canTap}
             >
-              {mediaReady ? (
+              {canTap ? (
                 <span className="material-symbols-outlined text-3xl">{isPlaying ? 'pause' : 'play_arrow'}</span>
               ) : (
                 <span className="w-7 h-7 rounded-full border-[3px] border-on-primary/30 border-t-on-primary animate-spin" />
@@ -1214,23 +1217,21 @@ function ResourceReader() {
 
           <div data-tour="audio-extras" className="flex items-center gap-3 flex-shrink-0">
             <button
-              onClick={cycleSleepTimer}
+              onClick={cycleSleep}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/10 text-white/90 text-xs font-label-sm hover:bg-white/15 transition-colors"
             >
               <span className="material-symbols-outlined text-[16px]">bedtime</span>
-              {sleepMinutes ? `${sleepMinutes}m` : 'Sleep Timer'}
+              {player.sleepMinutes ? `${player.sleepMinutes}m` : 'Sleep Timer'}
             </button>
             <button
-              onClick={cycleSpeed}
+              onClick={cycleAudioSpeed}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/10 text-white/90 text-xs font-label-sm hover:bg-white/15 transition-colors"
             >
               <span className="material-symbols-outlined text-[16px]">speed</span>
-              {playbackRate}x
+              {player.rate}x
             </button>
           </div>
         </div>
-
-        {mediaUrl && <audio ref={mediaRef} src={mediaUrl} className="hidden" />}
 
         <DownloadGateModal open={showGate} onClose={() => setShowGate(false)} />
       </div>
@@ -1239,7 +1240,7 @@ function ResourceReader() {
 
   if (viewerKind === 'image') {
     return (
-      <div className="h-screen overflow-hidden bg-background flex flex-col">
+      <div className="rcf-reader-page overflow-hidden bg-background flex flex-col">
         <NetworkBanner isOnline={isOnline} isSlow={isSlow} hasOfflineCopy={hasOfflineCopy} />
         <div className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 border-b border-outline bg-background">
           <button onClick={() => navigate(-1)} className="w-10 h-10 flex-shrink-0 flex items-center justify-center" aria-label="Close">
@@ -1280,7 +1281,7 @@ function ResourceReader() {
 
   if (viewerKind === 'docx') {
     return (
-      <div className="h-screen overflow-hidden bg-background flex flex-col">
+      <div className="rcf-reader-page overflow-hidden bg-background flex flex-col">
         <NetworkBanner isOnline={isOnline} isSlow={isSlow} hasOfflineCopy={hasOfflineCopy} />
         <div className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 border-b border-outline bg-background">
           <button onClick={() => navigate(-1)} className="w-10 h-10 flex-shrink-0 flex items-center justify-center" aria-label="Close">
@@ -1351,7 +1352,7 @@ function ResourceReader() {
 
   if (viewerKind === 'pdf') {
     return (
-      <div className="h-screen overflow-hidden bg-background flex flex-col">
+      <div className="rcf-reader-page overflow-hidden bg-background flex flex-col">
         <NetworkBanner isOnline={isOnline} isSlow={isSlow} hasOfflineCopy={hasOfflineCopy} />
         <div className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 border-b border-outline bg-background">
           <button onClick={() => navigate(-1)} className="w-10 h-10 flex-shrink-0 flex items-center justify-center" aria-label="Close" data-tour="reader-close">

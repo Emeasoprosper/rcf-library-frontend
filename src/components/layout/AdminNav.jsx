@@ -42,7 +42,7 @@ function AdminNav() {
   const location = useLocation()
 
   return (
-    <nav className="fixed bottom-0 md:left-[var(--sb-left)] md:w-[var(--sb-w-md)] lg:w-[var(--sb-w-lg)] left-0 w-full z-50 px-4 pb-6 pt-3 bg-surface/80 backdrop-blur-md border-t border-outline md:hidden">
+    <nav data-bottom-bar className="fixed bottom-0 md:left-[var(--sb-left)] md:w-[var(--sb-w-md)] lg:w-[var(--sb-w-lg)] left-0 w-full z-50 px-4 pb-6 pt-3 bg-surface/80 backdrop-blur-md border-t border-outline md:hidden">
       <div className="flex justify-around items-center">
         {navItems.map((item) => {
           const isActive = location.pathname === item.to
