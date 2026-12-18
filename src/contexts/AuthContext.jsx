@@ -162,6 +162,15 @@ export function AuthProvider({ children }) {
     return user
   }
 
+  // Forgot password: the code from email/WhatsApp plus a new password signs them in.
+  const resetPasswordWithCode = async (email, code, password) => {
+    const { user } = await authApi.resetPassword(email, code, password)
+    setUser(user)
+    setOfflineAuthenticated(false)
+    writeOfflineAuthFlag(true)
+    return user
+  }
+
   const signupWithEmail = async (email, password, name) => {
     const { user } = await authApi.emailSignup(email, password, name)
     setUser(user)
@@ -195,6 +204,7 @@ export function AuthProvider({ children }) {
         loginWithGoogleToken,
         loginWithEmail,
         signupWithEmail,
+        resetPasswordWithCode,
         refreshUser,
         logout,
         // FIX: was `!!user` only — a fully offline reopen never gets a

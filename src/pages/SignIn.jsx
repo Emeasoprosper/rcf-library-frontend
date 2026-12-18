@@ -7,9 +7,10 @@ import { useAuth } from '../contexts/AuthContext'
 import { authApi } from '../services/api'
 import AuthShowcase from '../components/auth/AuthShowcase'
 import CursorTrail from '../components/auth/CursorTrail'
+import { BACKEND_ORIGIN } from '../../backend.config.js'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
-const GOOGLE_REDIRECT_LOGIN_URI = `${import.meta.env.VITE_API_BASE_URL}/auth/google/redirect-callback`
+const GOOGLE_REDIRECT_LOGIN_URI = `${import.meta.env.PROD ? `${BACKEND_ORIGIN}/api` : import.meta.env.VITE_API_BASE_URL}/auth/google/redirect-callback`
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const ERROR_MESSAGES = {
@@ -22,7 +23,7 @@ function SignIn() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const location = useLocation()
-  const { loginWithEmail, signupWithEmail } = useAuth()
+  const { loginWithEmail, signupWithEmail, resetPasswordWithCode } = useAuth()
   // Where ProtectedRoute sent the user here FROM (e.g. /s/abc123 from a
   // share link) — falls back to /home for a normal, direct sign-in visit.
   const returnTo = location.state?.from || '/home'
@@ -53,6 +54,11 @@ function SignIn() {
   // from the normal `error` string so it can render its own "Sign in
   // instead" button rather than a dead-end error line.
   const [accountExistsConflict, setAccountExistsConflict] = useState(false)
+  // Forgot password: null = normal sign-in; 'code' = typing the code + new password.
+  const [resetStep, setResetStep] = useState(null)
+  const [resetCode, setResetCode] = useState('')
+  const [resetInfo, setResetInfo] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
 
   // Surface any error Google's redirect flow bounced back with
   // (?error=... appended by the backend's redirect-callback route).
@@ -135,6 +141,48 @@ function SignIn() {
 
     return () => clearTimeout(debounceRef.current)
   }, [email, showEmailForm])
+
+  async function askForResetCode() {
+    if (!EMAIL_RE.test(email)) {
+      setError('Type your email first, then tap "Forgot password?".')
+      return
+    }
+    try {
+      setError('')
+      setResetBusy(true)
+      const { sentTo = [] } = await authApi.forgotPassword(email)
+      setResetInfo(`We sent a 6-digit code by ${sentTo.join(' and by ')}.`)
+      setResetStep('code')
+      setResetCode('')
+      setPassword('')
+    } catch (err) {
+      setError(err.message || 'Could not send a code. Please try again.')
+    } finally {
+      setResetBusy(false)
+    }
+  }
+
+  async function handleResetSubmit(e) {
+    e.preventDefault()
+    if (!/^\d{6}$/.test(resetCode.trim())) {
+      setError('Enter the 6-digit code we sent you.')
+      return
+    }
+    if (password.length < 8) {
+      setError('Your new password must be at least 8 characters.')
+      return
+    }
+    try {
+      setError('')
+      setResetBusy(true)
+      await resetPasswordWithCode(email, resetCode.trim(), password)
+      navigate(returnTo, { replace: true })
+    } catch (err) {
+      setError(err.message || 'Could not change your password. Please try again.')
+    } finally {
+      setResetBusy(false)
+    }
+  }
 
   async function handleEmailSubmit(e) {
     e.preventDefault()
@@ -247,6 +295,56 @@ function SignIn() {
             </svg>
             Sign in with email
           </button>
+        ) : resetStep === 'code' ? (
+          <form onSubmit={handleResetSubmit} className="w-full flex flex-col gap-3">
+            <p className="font-body-md text-body-md text-white font-semibold">Reset your password</p>
+            <p className="font-label-sm text-label-sm text-white/60">{resetInfo} It works for 15 minutes.</p>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={resetCode}
+              onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ''))}
+              placeholder="6-digit code"
+              autoFocus
+              className="w-full h-12 rounded-md bg-white/5 border border-white/20 px-4 text-white font-body-md tracking-[0.4em] placeholder:tracking-normal placeholder:text-white/40 focus:outline-none focus:border-white/50"
+            />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onFocus={() => setPasswordFocused(true)}
+              onBlur={() => setPasswordFocused(false)}
+              placeholder="New password (at least 8 characters)"
+              autoComplete="new-password"
+              className="w-full h-12 rounded-md bg-white/5 border border-white/20 px-4 text-white font-body-md placeholder:text-white/40 focus:outline-none focus:border-white/50"
+            />
+            <button
+              type="submit"
+              disabled={resetBusy}
+              className="w-full h-12 rounded-md bg-white text-black font-label-md text-label-md font-semibold flex items-center justify-center disabled:opacity-60"
+            >
+              {resetBusy ? 'Please wait…' : 'Save new password and sign in'}
+            </button>
+            <div className="flex justify-between">
+              <button type="button" onClick={askForResetCode} disabled={resetBusy} className="font-label-sm text-label-sm text-white/60 hover:text-white underline underline-offset-2">
+                Send a new code
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResetStep(null)
+                  setResetCode('')
+                  setPassword('')
+                  setError('')
+                }}
+                className="font-label-sm text-label-sm text-white/60 hover:text-white"
+              >
+                Back to sign in
+              </button>
+            </div>
+          </form>
         ) : (
           <form onSubmit={handleEmailSubmit} className="w-full flex flex-col gap-3">
             <input
@@ -329,6 +427,17 @@ function SignIn() {
                 )}
               </button>
             </div>
+
+            {accountExists === true && (
+              <button
+                type="button"
+                onClick={askForResetCode}
+                disabled={resetBusy}
+                className="self-end -mt-1 font-label-sm text-label-sm text-white/60 hover:text-white underline underline-offset-2 disabled:opacity-60"
+              >
+                {resetBusy ? 'Sending code…' : 'Forgot password?'}
+              </button>
+            )}
 
             {emailChecking && (
               <p className="font-label-sm text-label-sm text-white/40">Checking email…</p>

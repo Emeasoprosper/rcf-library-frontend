@@ -7,8 +7,11 @@
 const API_BASE =
   import.meta.env.PROD && import.meta.env.VITE_API_PROXY !== 'off'
     ? '/backend'
-    : import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api'
+    : import.meta.env.PROD
+      ? `${BACKEND_ORIGIN}/api`
+      : import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api'
 
+import { BACKEND_ORIGIN } from '../../backend.config.js'
 import { beginTransfer, trackTransfer } from '../lib/transferFx'
 
 const NO_REFRESH_PATHS =['/auth/refresh', '/auth/google', '/auth/logout', '/auth/login', '/auth/signup', '/auth/handoff']
@@ -264,6 +267,10 @@ export const authApi = {
     apiFetch('/auth/check-email', { method: 'POST', body: JSON.stringify({ email }) }),
   emailLogin: (email, password) =>
     apiFetch('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  forgotPassword: (email) =>
+    apiFetch('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }),
+  resetPassword: (email, code, password) =>
+    apiFetch('/auth/reset', { method: 'POST', body: JSON.stringify({ email, code, password }) }),
   emailSignup: (email, password, name) =>
     apiFetch('/auth/signup', { method: 'POST', body: JSON.stringify({ email, password, name }) }),
   me: () => apiFetch('/auth/me'),

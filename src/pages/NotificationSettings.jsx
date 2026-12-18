@@ -15,6 +15,12 @@ const OPTIONS = [
   { key: 'birthday', icon: 'cake', title: 'Birthday wishes', hint: 'A birthday message from RCF Library on your day.' },
 ]
 
+// Not phone notifications: other ways the library reaches you.
+const CHANNELS = [
+  { key: 'email', icon: 'mail', title: 'Weekly email', hint: "New books of the week, and a reminder if you haven't visited in a while." },
+  { key: 'whatsapp', icon: 'chat', title: 'WhatsApp from Bro Paul', hint: 'New books of the week on WhatsApp, if you saved your WhatsApp number.' },
+]
+
 function Switch({ on, onClick, label }) {
   return (
     <button
@@ -187,6 +193,24 @@ function NotificationSettings() {
                 <p className="font-label-sm text-label-sm text-on-surface-variant">{o.hint}</p>
               </div>
               <Switch on={Boolean(prefs?.[o.key])} onClick={() => toggle(o.key)} label={o.title} />
+            </div>
+          ))}
+        </div>
+
+        <h2 className="mt-stack-lg font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-stack-sm">
+          Email and WhatsApp
+        </h2>
+        <div className="flex flex-col gap-gutter">
+          {CHANNELS.map((o) => (
+            <div key={o.key} className="flex items-center gap-4 p-stack-md rounded-xl bg-surface-container border border-outline">
+              <div className="flex-none w-10 h-10 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center">
+                <span className="material-symbols-outlined text-[22px]">{o.icon}</span>
+              </div>
+              <div className="min-w-0 flex-grow">
+                <p className="font-body-md text-body-md font-semibold text-on-surface">{o.title}</p>
+                <p className="font-label-sm text-label-sm text-on-surface-variant">{o.hint}</p>
+              </div>
+              <Switch on={prefs?.[o.key] !== false} onClick={() => toggle(o.key)} label={o.title} />
             </div>
           ))}
         </div>

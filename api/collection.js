@@ -1,9 +1,10 @@
+import { BACKEND_ORIGIN as BACKEND } from '../backend.config.js'
 // RCFMOUAULIBRARYreact/student-dashboard/api/collection.js
 // Serves https://rcf-mouau-library.vercel.app/collections/:id
 // Same approach as api/book.js: pull the SEO tags from the backend's
 // /collections/:id page and inject them into the real index.html.
 
-const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN || 'https://rcf-library-backend-b3g4.onrender.com'
+const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN || BACKEND
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'https://rcf-mouau-library.vercel.app'
 const BACKEND_FETCH_TIMEOUT_MS = 8000
 

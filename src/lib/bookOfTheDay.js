@@ -2,10 +2,12 @@
 // One book from the library per Lagos day. Everyone gets the same pick on
 // the same day (day number -> position in the book list), and it is cached
 // on the device so it doesn't change while the day lasts.
+import { BACKEND_ORIGIN } from '../../backend.config.js'
+
 const KEY = 'rcf_book_of_the_day'
 // The saved pick holds full cover links, so it only counts for the backend
 // it came from (a moved backend would leave a dead cover for the day).
-const API = import.meta.env.VITE_API_BASE_URL || ''
+const API = import.meta.env.PROD ? `${BACKEND_ORIGIN}/api` : import.meta.env.VITE_API_BASE_URL || ''
 
 const lagosDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
 
