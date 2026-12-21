@@ -20,6 +20,7 @@ import LeaveSiteDialog from './components/ui/LeaveSiteDialog'
 import AmbientOwl from './components/ui/AmbientOwl'
 import DailyWordPopup from './components/ui/DailyWordPopup'
 import PushPermissionAsk from './components/ui/PushPermissionAsk'
+import ServerDownPopup from './components/ui/ServerDownPopup'
 import DownloadFx from './components/ui/DownloadFx'
 import TransferFx from './components/ui/TransferFx'
 import FeedbackPrompt from './components/ui/FeedbackPrompt'
@@ -54,6 +55,7 @@ function App() {
           <PresenceProvider>
             <LayoutModeSync />
             <NetworkStatusBanner />
+            <ServerDownPopup />
             {!standalone && <DesktopHeader />}
             {!standalone && <LeftSidebarNav />}
             <AppRoutes />

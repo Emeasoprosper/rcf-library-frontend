@@ -13,18 +13,29 @@ const API_BASE =
 
 import { BACKEND_ORIGIN } from '../../backend.config.js'
 import { beginTransfer, trackTransfer } from '../lib/transferFx'
+import { serverMightBeDown, serverAnswered, looksDown } from '../lib/serverStatus'
 
 const NO_REFRESH_PATHS =['/auth/refresh', '/auth/google', '/auth/logout', '/auth/login', '/auth/signup', '/auth/handoff']
 
 async function rawFetch(path, options) {
-  return fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  })
+  let res
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    })
+  } catch (err) {
+    serverMightBeDown() // no answer at all: maybe offline, maybe the server is gone
+    throw err
+  }
+  // Tells the "we're renovating" popup (lib/serverStatus.js) how the server is doing.
+  if (looksDown(res.status)) serverMightBeDown()
+  else serverAnswered()
+  return res
 }
 
 // The access cookie lives 15 minutes. Requests that hit a 401 at the same
