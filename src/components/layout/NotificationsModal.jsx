@@ -23,7 +23,7 @@ function NotificationsModal() {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto">
-          <NotificationsContent />
+          <NotificationsContent onNavigate={closeModal} />
         </div>
       </div>
     </div>

@@ -13,6 +13,7 @@ import { useNotificationsModal } from '../../contexts/NotificationsModalContext'
 import logo from '../../assets/RCFmouau.svg'
 
 import { notificationStyle } from '../../lib/notificationStyle'
+import { notificationLink } from '../../lib/notificationLink'
 
 function timeAgo(dateString) {
   const seconds = Math.floor((Date.now() - new Date(dateString)) / 1000)
@@ -43,7 +44,7 @@ function LeftSidebarNav() {
       communityApi.markNotificationRead(n.id).catch(() => {})
       setNotifications((prev) => prev.map((item) => (item.id === n.id ? { ...item, is_read: true } : item)))
     }
-    navigate(n.link_to || '/notifications')
+    navigate(notificationLink(n))
   }
 
   function handleDelete(id) {

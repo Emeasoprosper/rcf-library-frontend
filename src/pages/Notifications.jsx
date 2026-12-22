@@ -14,6 +14,7 @@ import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useNotificationsModal } from '../contexts/NotificationsModalContext'
 import { NotificationsSkeleton } from '../components/ui/PageSkeletons'
 import { confirmExternal } from '../lib/externalLink'
+import { notificationLink } from '../lib/notificationLink'
 
 const typeIcon = {
   announcement: 'campaign',
@@ -43,7 +44,8 @@ function timeAgo(iso) {
   return new Date(iso).toLocaleDateString()
 }
 
-export function NotificationsContent() {
+export function NotificationsContent({ onNavigate } = {}) {
+  const navigate = useNavigate()
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -104,6 +106,14 @@ export function NotificationsContent() {
   const handleOpen = async (n) => {
     if (n.is_external) {
       confirmExternal(n.link, { title: n.title, sourceName: n.body })
+      return
+    }
+    // A book in the library opens its preview page instead of just its cover.
+    if (n.resource_id && !n.is_global) {
+      const to = notificationLink(n)
+      if (!n.is_read) communityApi.markNotificationRead(n.id).catch(() => {})
+      navigate(to)
+      onNavigate?.()
       return
     }
     if (n.attachment_url || n.thumbnail_url) {

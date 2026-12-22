@@ -37,6 +37,7 @@ function timeAgo(dateString) {
 }
 
 import { notificationStyle } from '../lib/notificationStyle'
+import { notificationLink } from '../lib/notificationLink'
 
 function openReaderItem(item, kind, { isDesktop, openResource, navigate }) {
   if (kind !== 'book' && isDesktop) {
@@ -287,7 +288,7 @@ function Home() {
       setNotifications((prev) => prev.map((item) => (item.id === n.id ? { ...item, is_read: true } : item)))
       setBadgeCount((prev) => Math.max(prev - 1, 0))
     }
-    navigate(n.link_to || '/notifications')
+    navigate(notificationLink(n))
   }
 
   function handleDeleteNotification(id) {
