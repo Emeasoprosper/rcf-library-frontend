@@ -3,8 +3,9 @@
 // celebration. Data comes from GET /api/engagement/me.
 import FitLine from './FitLine'
 import { useEffect, useRef, useState } from 'react'
-import { Heart, Share2, Share, X } from 'lucide-react'
+import { Heart, Loader2, Share2, Share, X } from 'lucide-react'
 import { shareQuoteCard } from '../../lib/shareQuote'
+import { isSharing, openShareSheet, useShareSheet } from '../../lib/shareSheet'
 import { shortCount, toggleQuoteLike, useQuoteLike } from '../../lib/quoteLikes'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFitCard } from '../../lib/fitText'
@@ -245,12 +246,22 @@ export function QuoteActions({ id, text, by, kind, label, cardRef, tone = 'light
     await toggleQuoteLike(id, { signedIn: isAuthenticated })
   }
 
+  // With kind + label: the share sheet (pick a background, then any app).
+  // Without: the older straight-to-share snapshot of the card.
+  const sheet = useShareSheet()
+  const preparing = sheet.status === 'preparing' && sheet.quote?.id === id
   const share = async () => {
+    if (kind && label) {
+      openShareSheet({ id, kind, label, text, by })
+      return
+    }
     setStatus('Making the picture…')
     const result = await shareQuoteCard(cardRef?.current, { text, by, kind, label })
     setStatus(result === 'downloaded' ? 'Picture saved, words copied ✓' : '')
     if (result === 'downloaded') setTimeout(() => setStatus(''), 2500)
   }
+  const shareIcon = (size, className, Icon) =>
+    preparing ? <Loader2 size={size} strokeWidth={2.4} className={`${className} animate-spin`} /> : <Icon size={size} strokeWidth={2.2} className={className} />
 
   const dark = tone === 'navy'
   const heartTone = round ? 'text-[#22c55e]' : 'text-[#ef4444]'
@@ -275,8 +286,8 @@ export function QuoteActions({ id, text, by, kind, label, cardRef, tone = 'light
               <X size={28} strokeWidth={2.4} className="text-[#ef4444]" />
             </button>
           )}
-          <button type="button" onClick={share} aria-label="Share as a picture" className={circle}>
-            <Share size={24} strokeWidth={2.2} className="text-[#111]" />
+          <button type="button" onClick={share} disabled={preparing} aria-busy={preparing} aria-label="Share as a picture" className={circle}>
+            {shareIcon(24, 'text-[#111]', Share)}
           </button>
           <span className="flex flex-col items-center">
             <button
@@ -315,8 +326,8 @@ export function QuoteActions({ id, text, by, kind, label, cardRef, tone = 'light
           {count != null && <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-semibold tabular-nums`}>{shortCount(count)}</span>}
           {floaters}
         </button>
-        <button type="button" onClick={share} aria-label="Share as a picture" className={`${pill} ${small ? 'w-8 px-0 justify-center' : 'w-10 px-0 justify-center'}`}>
-          <Share2 size={small ? 15 : 19} strokeWidth={2.2} className={dark ? 'text-[#a9c1ff]' : 'text-[#2563eb]'} />
+        <button type="button" onClick={share} disabled={preparing} aria-busy={preparing} aria-label="Share as a picture" className={`${pill} ${small ? 'w-8 px-0 justify-center' : 'w-10 px-0 justify-center'}`}>
+          {shareIcon(small ? 15 : 19, dark ? 'text-[#a9c1ff]' : 'text-[#2563eb]', Share2)}
         </button>
       </div>
       {status && <p className={`mt-1 text-[11px] ${dark ? 'text-white/70' : 'text-[#16235e]/60'}`}>{status}</p>}
@@ -577,7 +588,8 @@ function DailyCarousel() {
   // Each card stays 30 s, then the next one slides in.
   useEffect(() => {
     const id = setTimeout(() => {
-      if (document.hidden || start.current !== null) setCycle((c) => c + 1)
+      // Waits while hidden, while being dragged, and while a quote is being shared.
+      if (document.hidden || start.current !== null || isSharing()) setCycle((c) => c + 1)
       else go(Math.min(pos + 1, n))
     }, ROTATE_MS)
     return () => clearTimeout(id)

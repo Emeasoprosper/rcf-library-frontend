@@ -508,6 +508,8 @@ function CollectionPage() {
         {ambientColor && (
           <div className="absolute inset-0 -z-10 pointer-events-none">
             <div className="absolute inset-0" style={{ background: ambientColor }} />
+            {/* Light mode: soften the colour so dark text reads well. */}
+            <div className="absolute inset-0 bg-white/75 dark:hidden" />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/40 to-background" />
           </div>
         )}

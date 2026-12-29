@@ -27,9 +27,9 @@ function Avatar({ src, name, className = 'w-8 h-8', tone = 'bg-white/20' }) {
 
 function StatusChip({ status }) {
   const style = {
-    published: 'bg-emerald-500/20 text-emerald-100',
-    pending: 'bg-amber-400/25 text-amber-100',
-    hidden: 'bg-white/15 text-white/80',
+    published: 'bg-emerald-600/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-100',
+    pending: 'bg-amber-500/20 text-amber-900 dark:bg-amber-400/25 dark:text-amber-100',
+    hidden: 'bg-black/10 text-on-surface-variant dark:bg-white/15 dark:text-white/80',
   }[status]
   return <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold capitalize ${style}`}>{status}</span>
 }
@@ -154,20 +154,23 @@ function PodcastShow() {
 
       {show && (
         <main className="pb-32">
-          <section className="relative text-white" style={{ background }}>
-            {/* Fades the colour into the page (light or dark) below the text. */}
-            <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-background pointer-events-none" aria-hidden="true" />
+          <section className="relative text-on-surface dark:text-white" style={{ background }}>
+            {/* Light mode: a soft tint of the show's colour with dark text,
+                instead of a dark block on a white page. Dark mode keeps the
+                deep colour. Both fade into the page below. */}
+            <span className="absolute inset-0 bg-gradient-to-b from-white/[0.72] via-white/[0.82] to-background dark:hidden pointer-events-none" aria-hidden="true" />
+            <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-background pointer-events-none" aria-hidden="true" />
             <div className="relative pt-[84px] md:pt-[100px] pb-14 px-margin-mobile md:max-w-5xl md:mx-auto flex flex-col md:flex-row gap-5 md:gap-8 items-center md:items-end">
-              <PodcastArtwork src={art} title={show.title} className="w-48 h-48 sm:w-56 sm:h-56 md:w-60 md:h-60 shadow-[0_18px_40px_rgba(0,0,0,0.45)]" rounded="rounded-3xl" textClass="text-5xl" />
+              <PodcastArtwork src={art} title={show.title} className="w-48 h-48 sm:w-56 sm:h-56 md:w-60 md:h-60 shadow-[0_18px_40px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)]" rounded="rounded-3xl" textClass="text-5xl" />
               <div className="min-w-0 flex-1 w-full text-center md:text-left">
-                <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-white/80">
+                <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-on-surface-variant dark:text-white/80">
                   <span className="material-symbols-outlined text-[16px]">podcasts</span>
                   Podcast · {categoryLabel(show.category)}
                   {isAdmin && <StatusChip status={show.status} />}
                 </p>
                 <h1 className="mt-1 font-display text-[26px] sm:text-[34px] leading-tight font-bold break-words">{show.title}</h1>
                 {show.owner_name && (
-                  <p className="mt-2 inline-flex items-center gap-2 text-white/90 text-[15px] max-w-full">
+                  <p className="mt-2 inline-flex items-center gap-2 text-on-surface dark:text-white/90 text-[15px] max-w-full">
                     <Avatar src={art} name={show.owner_name} className="w-7 h-7" />
                     <span className="truncate">{show.owner_name}</span>
                   </p>
@@ -189,7 +192,7 @@ function PodcastShow() {
                       onClick={toggleFollow}
                       aria-pressed={followState.following}
                       className={`inline-flex items-center gap-1.5 h-11 px-5 rounded-full font-semibold text-[15px] border transition-colors ${
-                        followState.following ? 'bg-white text-gray-900 border-white' : 'border-white/60 text-white hover:bg-white/10'
+                        followState.following ? 'bg-on-surface text-surface border-on-surface dark:bg-white dark:text-gray-900 dark:border-white' : 'border-on-surface/40 text-on-surface hover:bg-black/5 dark:border-white/60 dark:text-white dark:hover:bg-white/10'
                       }`}
                     >
                       <span className="material-symbols-outlined text-[20px]">{followState.following ? 'check' : 'add'}</span>
@@ -197,7 +200,7 @@ function PodcastShow() {
                     </button>
                   )}
                 </div>
-                <p className="mt-3 text-[13px] text-white/75">
+                <p className="mt-3 text-[13px] text-on-surface-variant dark:text-white/75">
                   {[
                     `${show.episode_count} episode${show.episode_count === 1 ? '' : 's'}`,
                     followState.followers ? `${followState.followers} follower${followState.followers === 1 ? '' : 's'}` : '',

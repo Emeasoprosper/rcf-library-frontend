@@ -19,6 +19,7 @@ import NewMonthCelebration from './components/ui/NewMonthCelebration'
 import LeaveSiteDialog from './components/ui/LeaveSiteDialog'
 import AmbientOwl from './components/ui/AmbientOwl'
 import DailyWordPopup from './components/ui/DailyWordPopup'
+import QuoteShareSheet from './components/ui/QuoteShareSheet'
 import PushPermissionAsk from './components/ui/PushPermissionAsk'
 import ServerDownPopup from './components/ui/ServerDownPopup'
 import DownloadFx from './components/ui/DownloadFx'
@@ -67,6 +68,7 @@ function App() {
             <BirthdayCelebration />
             <NewMonthCelebration />
             {!standalone && <DailyWordPopup />}
+            <QuoteShareSheet />
             {!standalone && <PushPermissionAsk />}
             <DownloadFx />
             <TransferFx />

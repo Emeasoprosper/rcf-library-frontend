@@ -55,10 +55,37 @@ function themeFor(kind, xmas) {
     : { bg: ['#ffffff', '#eef2fb'], text: '#27272a', by: '#16235e', soft: 'rgba(22,35,94,0.6)', deco: null, snow: null, glow: 'rgba(22, 35, 94, 0.07)' }
 }
 
+// Backgrounds people can pick in the share sheet. 'season' is the card's
+// own look (Christmas in season). swatch = what the round button shows.
+const LIGHT_TEXT = { text: '#ffffff', by: '#ffffff', soft: 'rgba(255,255,255,0.72)' }
+export const SHARE_BACKGROUNDS = [
+  { id: 'season', label: 'Card colours' },
+  { id: 'navy', label: 'Navy', swatch: 'linear-gradient(135deg,#1b2a70,#121c4d)', bg: ['#1b2a70', '#121c4d'], glow: 'rgba(80,110,220,0.35)', ...LIGHT_TEXT },
+  { id: 'night', label: 'Night', swatch: 'linear-gradient(135deg,#2c2c2e,#0d0d0f)', bg: ['#2c2c2e', '#0d0d0f'], glow: 'rgba(255,255,255,0.05)', ...LIGHT_TEXT },
+  { id: 'paper', label: 'Paper', swatch: 'linear-gradient(135deg,#fffdf7,#efe4cc)', bg: ['#fffdf7', '#efe4cc'], glow: 'rgba(122,90,42,0.08)', text: '#1c1c1c', by: '#1c1c1c', soft: '#7a5a2a' },
+  { id: 'sunset', label: 'Sunset', swatch: 'linear-gradient(135deg,#f97316,#be123c)', bg: ['#f97316', '#be123c'], glow: 'rgba(255,220,150,0.25)', ...LIGHT_TEXT },
+  { id: 'forest', label: 'Forest', swatch: 'linear-gradient(135deg,#0f766e,#022c22)', bg: ['#0f766e', '#022c22'], glow: 'rgba(110,231,183,0.18)', ...LIGHT_TEXT },
+  { id: 'plum', label: 'Plum', swatch: 'linear-gradient(135deg,#7c3aed,#2e1065)', bg: ['#7c3aed', '#2e1065'], glow: 'rgba(196,181,253,0.22)', ...LIGHT_TEXT },
+]
+
+// Covers the canvas with a photo (like CSS object-fit: cover).
+function drawCover(ctx, image) {
+  const scale = Math.max(W / image.width, H / image.height)
+  const w = image.width * scale
+  const h = image.height * scale
+  ctx.drawImage(image, (W - w) / 2, (H - h) / 2, w, h)
+}
+
 // kind: 'verse' | 'tip'. Returns a PNG Blob.
-export async function drawQuoteImage({ kind, label, text, by }) {
+// background: an id from SHARE_BACKGROUNDS, or 'photo' with photo = an image URL.
+export async function drawQuoteImage({ kind, label, text, by, background = 'season', photo = null }) {
   const xmas = isChristmasSeason()
-  const t = themeFor(kind, xmas)
+  const picked = SHARE_BACKGROUNDS.find((b) => b.id === background && b.bg)
+  const t = background === 'photo' && photo
+    ? { bg: ['#000000', '#000000'], ...LIGHT_TEXT, photo: true }
+    : picked
+      ? { ...picked, deco: null, snow: null, ribbon: false }
+      : themeFor(kind, xmas)
   try {
     await Promise.all([
       document.fonts?.load('700 60px "Playfair Display"'),
@@ -68,7 +95,11 @@ export async function drawQuoteImage({ kind, label, text, by }) {
   } catch {
     // Fonts not ready: the system font is used.
   }
-  const [deco, logo] = await Promise.all([t.deco ? img(t.deco) : null, img('/android-chrome-192x192.png?v=2')])
+  const [deco, logo, photoImg] = await Promise.all([
+    t.deco ? img(t.deco) : null,
+    img('/android-chrome-192x192.png?v=2'),
+    t.photo ? img(photo) : null,
+  ])
 
   const canvas = document.createElement('canvas')
   canvas.width = W
@@ -81,6 +112,16 @@ export async function drawQuoteImage({ kind, label, text, by }) {
   g.addColorStop(1, t.bg[1])
   ctx.fillStyle = g
   ctx.fillRect(0, 0, W, H)
+  if (photoImg) {
+    drawCover(ctx, photoImg)
+    // Darken from the left so the white words always read.
+    const shade = ctx.createLinearGradient(0, 0, W, 0)
+    shade.addColorStop(0, 'rgba(0,0,0,0.72)')
+    shade.addColorStop(0.65, 'rgba(0,0,0,0.45)')
+    shade.addColorStop(1, 'rgba(0,0,0,0.25)')
+    ctx.fillStyle = shade
+    ctx.fillRect(0, 0, W, H)
+  }
   if (t.glow) {
     ctx.fillStyle = t.glow
     ctx.beginPath(); ctx.arc(W * 0.93, H * 0.05, 330, 0, Math.PI * 2); ctx.fill()
