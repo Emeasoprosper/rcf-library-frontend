@@ -288,14 +288,21 @@ function ResourceReader() {
           // can never take down actual playback.
           if (navigator.onLine) {
             try {
-              const relatedRes = await resourcesApi.list({ sort: 'popular', pageSize: 30 })
-              if (cancelled) return
-              const sameKindItems = (relatedRes.items || []).filter(
-                (r) => r.id !== id && getMediaKind(r.file_type) === kind
+              // Popular and newest, so fresh uploads show up too.
+              const lists = await Promise.all(
+                ['popular', 'recent'].map((sort) => resourcesApi.list({ sort, pageSize: 30 }).catch(() => ({ items: [] })))
               )
+              if (cancelled) return
+              const seen = new Set([id])
+              const sameKindItems = lists.flatMap((l) => l.items || []).filter((r) => {
+                if (seen.has(r.id) || getMediaKind(r.file_type) !== kind) return false
+                seen.add(r.id)
+                return true
+              })
+              const newest = (r) => new Date(r.created_at || 0).getTime() || 0
               const ranked = sameKindItems
                 .map((r) => ({ r, score: relatedScore(r, resourceData) }))
-                .sort((a, b) => b.score - a.score)
+                .sort((a, b) => b.score - a.score || newest(b.r) - newest(a.r))
                 .slice(0, 6)
                 .map(({ r }) => ({
                   id: r.id,

@@ -134,29 +134,34 @@ function ResourceDetail() {
 
         const kind = getMediaKind(res.resource.file_type)
 
-        // Pull a wider pool (30, not 8) so there's enough same-kind
-        // material to actually rank by topic match instead of just
-        // taking whatever happened to be popular.
-        let related = { items: [] }
-        try {
-          related = await resourcesApi.list({ sort: 'popular', pageSize: 30 }).catch(() => ({ items: [] }))
-        } catch {
-          // related rail is optional, never let it break the page
-        }
+        // Candidates: books in the same categories, the most popular and
+        // the newest, so fresh uploads (by people or the AI) show up too,
+        // not only the old top 30.
+        const currentCategories = res.resource.categories || []
+        const lists = await Promise.all([
+          resourcesApi.list({ sort: 'popular', pageSize: 30 }),
+          resourcesApi.list({ sort: 'recent', pageSize: 30 }),
+          ...currentCategories.slice(0, 3).map((category) => resourcesApi.list({ category, sort: 'recent', pageSize: 20 })),
+        ].map((p) => p.catch(() => ({ items: [] })))) // optional, never breaks the page
         if (cancelled) return
 
-        const currentCategories = res.resource.categories || []
-        const sameKind = (related.items || []).filter(
-          (r) => r.id !== id && getMediaKind(r.file_type) === kind
-        )
-        const ranked = sameKind
+        const seen = new Set([id])
+        const sameKind = lists.flatMap((l) => l.items || []).filter((r) => {
+          if (seen.has(r.id) || getMediaKind(r.file_type) !== kind) return false
+          seen.add(r.id)
+          return true
+        })
+        const newest = (r) => new Date(r.created_at || 0).getTime() || 0
+        // Close matches first, then any that share a category (newest
+        // first). Nothing shares a category: the newest of the same kind.
+        let ranked = sameKind
           .map((r) => ({ r, similarity: categoryOverlap(currentCategories, r.categories || []) }))
-          .filter(({ similarity }) => similarity >= SIMILARITY_THRESHOLD)
-          .sort((a, b) => b.similarity - a.similarity)
-          .slice(0, 6)
-          .map(({ r }) => toRelatedItem(r, navigate))
+          .filter(({ similarity }) => similarity > 0)
+          .sort((a, b) => (b.similarity >= SIMILARITY_THRESHOLD) - (a.similarity >= SIMILARITY_THRESHOLD) || b.similarity - a.similarity || newest(b.r) - newest(a.r))
+          .map(({ r }) => r)
+        if (ranked.length === 0) ranked = [...sameKind].sort((a, b) => newest(b) - newest(a))
 
-        setYouMayLike(ranked)
+        setYouMayLike(ranked.slice(0, 6).map((r) => toRelatedItem(r, navigate)))
       } catch {
         if (!cancelled) setError(true)
       } finally {
