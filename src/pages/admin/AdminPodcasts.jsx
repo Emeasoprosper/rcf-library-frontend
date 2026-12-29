@@ -160,6 +160,112 @@ const VERDICT = {
   },
 }
 
+// Which links work and where each one goes, with a real example of each.
+const LINK_KINDS = [
+  {
+    icon: 'search',
+    name: 'Just the name',
+    where: 'Search by name',
+    example: 'Mensa Otabil',
+    how: 'Type the show or the speaker. Fastest way for most shows.',
+    works: true,
+  },
+  {
+    icon: 'music_note',
+    name: 'Spotify show link',
+    where: 'Got a Spotify link?',
+    example: 'https://open.spotify.com/show/2MAi0BvDc6GTFvKFPXnkCL',
+    how: 'On Spotify open the show (not one episode) › Share › Copy link. We find the same show elsewhere. Spotify-only shows can’t be added.',
+    works: true,
+  },
+  {
+    icon: 'podcasts',
+    name: 'Apple Podcasts link',
+    where: 'Search by name',
+    example: 'https://podcasts.apple.com/ng/podcast/hidden-brain/id1028908750',
+    how: 'On Apple Podcasts open the show › Share › Copy link, then paste it in the search box.',
+    works: true,
+  },
+  {
+    icon: 'rss_feed',
+    name: 'RSS feed link',
+    where: 'Paste an RSS link',
+    example: 'https://anchor.fm/s/39f5c90c/podcast/rss',
+    how: 'Usually ends in /rss, /feed or .xml. Look for “RSS” on the podcast’s website, or ask the church or speaker for it.',
+    works: true,
+  },
+  {
+    icon: 'block',
+    name: 'YouTube, Boomplay, Audiomack, TikTok',
+    where: null,
+    example: 'https://www.youtube.com/watch?v=…',
+    how: 'These don’t share podcast feeds, so they can’t be added here. Download the audio (with permission), upload it to the library, then use “Make our own show”.',
+    works: false,
+  },
+]
+
+function LinkGuide() {
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState('')
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(text)
+      setTimeout(() => setCopied(''), 1500)
+    } catch {
+      // Clipboard blocked: the example is still visible to copy by hand.
+    }
+  }
+  return (
+    <section className="rounded-2xl bg-surface-container border border-outline overflow-hidden">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full flex items-center gap-3 p-4 text-left">
+        <span className="w-10 h-10 flex-none rounded-xl bg-orange-500/15 text-orange-500 flex items-center justify-center">
+          <span className="material-symbols-outlined">help</span>
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-body-md text-body-md font-semibold text-on-surface">How to add a podcast</span>
+          <span className="block font-label-sm text-label-sm text-on-surface-variant">Which links work, and what each one looks like</span>
+        </span>
+        <span className="material-symbols-outlined text-on-surface-variant">{open ? 'expand_less' : 'expand_more'}</span>
+      </button>
+      {open && (
+        <div className="px-4 pb-4 flex flex-col gap-3">
+          <ol className="flex flex-col gap-1.5 text-[14px] text-on-surface">
+            <li><span className="font-semibold">1.</span> Find the show with one of the links below.</li>
+            <li><span className="font-semibold">2.</span> Press <span className="font-semibold">Preview</span> and play a bit to check it works.</li>
+            <li><span className="font-semibold">3.</span> Pick a category, then save it. It waits in <span className="font-semibold">Pending</span> until you publish it.</li>
+          </ol>
+          <ul className="flex flex-col gap-2">
+            {LINK_KINDS.map((k) => (
+              <li key={k.name} className={`p-3 rounded-xl border ${k.works ? 'border-outline bg-surface-container-low' : 'border-error/30 bg-error/5'}`}>
+                <div className="flex items-start gap-2.5">
+                  <span className={`material-symbols-outlined text-[20px] mt-px ${k.works ? 'text-orange-500' : 'text-error'}`}>{k.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold text-on-surface">
+                      {k.name}
+                      {k.where && <span className="ml-1.5 font-normal text-on-surface-variant">→ {k.where}</span>}
+                      {!k.works && <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wide text-error">Won’t work</span>}
+                    </p>
+                    <p className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">{k.how}</p>
+                    <div className="mt-2 flex items-center gap-2 min-w-0">
+                      <code className="flex-1 min-w-0 truncate px-2.5 py-1.5 rounded-lg bg-surface-container text-[12px] text-on-surface font-mono">{k.example}</code>
+                      {k.works && k.example.startsWith('http') && (
+                        <button type="button" onClick={() => copy(k.example)} className="flex-none h-8 px-2.5 rounded-lg border border-outline text-[12px] text-on-surface-variant hover:text-on-surface">
+                          {copied === k.example ? 'Copied' : 'Copy'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function SpotifyFinder({ onPreview, busy }) {
   const [link, setLink] = useState('')
   const [result, setResult] = useState(null)
@@ -304,12 +410,14 @@ function AddShow({ onSaved }) {
     <div className="flex flex-col gap-stack-md">
       {error && <p role="alert" className="p-3 rounded-xl bg-error/10 border border-error/30 font-label-md text-label-md text-error">{error}</p>}
 
+      <LinkGuide />
+
       <SpotifyFinder onPreview={runPreview} busy={busy} />
 
       <section className="p-4 rounded-2xl bg-surface-container border border-outline flex flex-col gap-3">
         <h2 className="font-body-md text-body-md font-semibold text-on-surface">Search by name</h2>
         <form onSubmit={search} className="flex gap-2">
-          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. Mensa Otabil, study skills" className={input} aria-label="Search term" />
+          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Name, or an Apple Podcasts link" className={input} aria-label="Search by name or Apple Podcasts link" />
           <button type="submit" disabled={busy === 'search'} className={`${btn} h-11 bg-orange-500 text-white px-4`}>
             {busy === 'search' ? '…' : 'Search'}
           </button>

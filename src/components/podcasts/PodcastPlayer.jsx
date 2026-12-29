@@ -44,19 +44,11 @@ function PodcastPlayer() {
     >
       <div
         ref={boxRef}
-        className="rcf-pop relative w-full h-[100dvh] md:h-auto md:max-h-[92vh] overflow-y-auto overscroll-contain md:rounded-[32px] md:max-w-lg bg-surface-container md:border md:border-outline shadow-2xl"
+        className="rcf-pop relative w-full h-[100dvh] md:h-[86vh] md:max-h-[860px] flex flex-col overflow-hidden md:rounded-[32px] md:max-w-lg bg-surface-container md:border md:border-outline shadow-2xl"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-3 inset-x-3 z-10 flex justify-between" style={{ marginTop: 'env(safe-area-inset-top)' }}>
-          <button type="button" onClick={collapseSheet} aria-label="Collapse and keep playing" title="Collapse and keep playing" className="w-10 h-10 rounded-full bg-black/30 text-white flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">expand_more</span>
-          </button>
-          <button type="button" onClick={closePlayer} aria-label="Stop and close" title="Stop and close" className="w-10 h-10 rounded-full bg-black/30 text-white flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">close</span>
-          </button>
-        </div>
-        <PodcastPlayerBody variant="sheet" />
+        <PodcastPlayerBody variant="sheet" onCollapse={collapseSheet} onClose={closePlayer} />
       </div>
     </div>
   )

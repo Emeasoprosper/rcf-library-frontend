@@ -71,3 +71,53 @@ export function useArtworkColor(src, seed) {
   }, [src])
   return (found.src === src && found.gradient) || fallback
 }
+
+// ---------- Recently viewed shows (kept on this device only) ----------
+// So a student can get back to a show they opened. Newest first, max 12.
+const RECENT_KEY = 'rcf.podcasts.recent'
+const RECENT_MAX = 12
+const recentListeners = new Set()
+
+export function recentShows() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]')
+    return Array.isArray(list) ? list.filter((s) => s && s.id) : []
+  } catch {
+    return []
+  }
+}
+
+export function rememberShow(show) {
+  if (!show?.id || show.status !== 'published') return
+  const keep = {
+    id: show.id,
+    title: show.title,
+    owner_name: show.owner_name || '',
+    artwork_url: show.artwork_url || null,
+    has_artwork_file: Boolean(show.has_artwork_file),
+    updated_at: show.updated_at || null,
+    episode_count: show.episode_count || 0,
+    viewedAt: Date.now(),
+  }
+  const list = [keep, ...recentShows().filter((s) => s.id !== show.id)].slice(0, RECENT_MAX)
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list))
+  } catch {
+    // Storage full or blocked: the row just won't show.
+  }
+  recentListeners.forEach((fn) => fn())
+}
+
+export function forgetRecentShows() {
+  try {
+    localStorage.removeItem(RECENT_KEY)
+  } catch {
+    // ignore
+  }
+  recentListeners.forEach((fn) => fn())
+}
+
+export function subscribeRecentShows(fn) {
+  recentListeners.add(fn)
+  return () => recentListeners.delete(fn)
+}

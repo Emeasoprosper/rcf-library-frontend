@@ -8,7 +8,7 @@ import BottomNav from '../components/layout/BottomNav'
 import ShowCard, { Waveform } from '../components/podcasts/ShowCard'
 import EpisodeRow from '../components/podcasts/EpisodeRow'
 import PodcastArtwork from '../components/podcasts/PodcastArtwork'
-import { PODCAST_CATEGORIES, formatDuration, useArtworkColor } from '../components/podcasts/podcastUtils'
+import { PODCAST_CATEGORIES, forgetRecentShows, formatDuration, recentShows, subscribeRecentShows, useArtworkColor } from '../components/podcasts/podcastUtils'
 import { useAuth } from '../contexts/AuthContext'
 import { playEpisode, togglePlay, useAudioPlayer } from '../lib/audioPlayer'
 import { podcastsApi } from '../services/api'
@@ -25,6 +25,47 @@ function useKeyedLoad(key, load) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` describes everything `load` uses
   }, [key])
   return { ...res, loading: res.key !== key }
+}
+
+// Shows this person opened lately (kept on this device), so they can get back.
+function RecentlyViewed() {
+  const [list, setList] = useState(recentShows)
+  const { track } = useAudioPlayer()
+  useEffect(() => {
+    const update = () => setList(recentShows())
+    const off = subscribeRecentShows(update)
+    window.addEventListener('storage', update)
+    return () => { off(); window.removeEventListener('storage', update) }
+  }, [])
+  if (!list.length) return null
+  return (
+    <section aria-labelledby="pc-recent">
+      <div className="flex items-center justify-between mb-stack-sm">
+        <h2 id="pc-recent" className="font-headline-md text-headline-md font-display text-on-surface">Recently viewed</h2>
+        <button type="button" onClick={forgetRecentShows} className="font-label-md text-label-md text-on-surface-variant hover:text-on-surface">Clear</button>
+      </div>
+      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x pb-1 -mx-margin-mobile px-margin-mobile">
+        {list.map((s) => {
+          const playingHere = track?.kind === 'podcast' && track.showId === s.id
+          return (
+            <Link key={s.id} to={`/podcasts/${s.id}`} className="group snap-start flex-none w-28 sm:w-32 focus-visible:outline-none">
+              <span className="relative block aspect-square rounded-2xl overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.18)] ring-1 ring-black/5 dark:ring-white/10 group-focus-visible:ring-2 group-focus-visible:ring-orange-500 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+                <PodcastArtwork src={podcastsApi.artworkUrl(s)} title={s.title} className="absolute inset-0 w-full h-full" rounded="rounded-none" textClass="text-2xl" />
+                {playingHere && (
+                  <span className="absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-black/75 to-transparent flex items-end px-2 pb-1.5 gap-1.5 text-white text-[11px] font-semibold">
+                    <Waveform className="h-3" />
+                    Playing
+                  </span>
+                )}
+              </span>
+              <span className="mt-1.5 block text-[13px] font-semibold text-on-surface leading-tight line-clamp-2">{s.title}</span>
+              {s.owner_name && <span className="block text-[12px] text-on-surface-variant truncate">{s.owner_name}</span>}
+            </Link>
+          )
+        })}
+      </div>
+    </section>
+  )
 }
 
 function Featured({ show, latest }) {
@@ -229,6 +270,8 @@ function Podcasts() {
             </div>
           </section>
         )}
+
+        {!q && ready && <RecentlyViewed />}
 
         {!q && episodes.length > 0 && (
           <section aria-labelledby="pc-new" className="rounded-[24px] bg-surface-container border border-outline px-4 pt-3 pb-1">

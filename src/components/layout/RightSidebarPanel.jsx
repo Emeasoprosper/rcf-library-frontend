@@ -12,8 +12,8 @@ import { closePlayer } from '../../lib/audioPlayer'
 // Desktop: a podcast plays here, in place of "Nothing playing".
 function PanelPodcastPlayer() {
   return (
-    <section aria-label="Now playing" className="flex flex-col min-h-0 -mt-2">
-      <div className="flex items-center justify-between px-4 pb-2">
+    <section aria-label="Now playing" className="flex-1 flex flex-col min-h-0">
+      <div className="flex-none flex items-center justify-between px-4 pb-2">
         <p className="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant">
           <span className="material-symbols-outlined text-[18px] text-orange-500">podcasts</span>
           Now playing
@@ -28,7 +28,7 @@ function PanelPodcastPlayer() {
           <span className="material-symbols-outlined text-on-surface-variant text-[20px]">close</span>
         </button>
       </div>
-      <PodcastPlayerBody variant="panel" />
+      <PodcastPlayerBody variant="panel" onClose={closePlayer} />
     </section>
   )
 }
@@ -77,7 +77,9 @@ function RightSidebarPanel() {
         open ? 'border-l border-outline' : ''
       }`}
     >
-      <div className="w-full min-w-80 h-full flex-none flex flex-col overflow-y-auto py-6">
+      {/* The podcast player scrolls inside itself (its big player shrinks to a
+          small bar as you scroll); everything else scrolls here. */}
+      <div className={`w-full min-w-80 h-full flex-none flex flex-col ${podcastHere && !activeResource && !(isAdmin && inspector) ? 'overflow-hidden pt-4' : 'overflow-y-auto py-6'}`}>
         {isAdmin && open && (
           <div className="flex items-center justify-between px-4 pb-3">
             <p className="font-label-md text-label-md text-on-surface-variant">

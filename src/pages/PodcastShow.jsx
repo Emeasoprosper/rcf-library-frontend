@@ -8,7 +8,7 @@ import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import PodcastArtwork from '../components/podcasts/PodcastArtwork'
 import EpisodeRow from '../components/podcasts/EpisodeRow'
-import { categoryLabel, formatDate, initials, useArtworkColor } from '../components/podcasts/podcastUtils'
+import { categoryLabel, formatDate, initials, rememberShow, useArtworkColor } from '../components/podcasts/podcastUtils'
 import { playEpisode } from '../lib/audioPlayer'
 import { podcastsApi } from '../services/api'
 
@@ -70,6 +70,7 @@ function PodcastShow() {
       .then((data) => {
         if (off) return
         setRes({ key, data, error: '' })
+        rememberShow(data.show) // for "Recently viewed" on the Podcasts page
         setFollow({ key: id, following: Boolean(data.show?.following), followers: data.show?.followers || 0 })
         // The feed was old and is being read again on the server: look once more shortly.
         if (data.refreshing) timer = setTimeout(() => { if (!off) setReload((n) => n + 1) }, 8000)
