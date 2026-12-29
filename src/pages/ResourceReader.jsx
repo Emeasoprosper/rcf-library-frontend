@@ -4,7 +4,6 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import { resourcesApi } from '../services/api'
 import { getOffline, getOfflineMeta, saveOffline, saveReadingProgress } from '../lib/offlineStorage'
-import { getFileGradient } from '../lib/fileGradient'
 import { getMediaKind } from '../lib/mediaKind'
 import { extractAccentColorMixedWithBlack } from '../lib/extractAccentColor'
 import HorizontalRail from '../components/resource/HorizontalRail'
@@ -15,6 +14,8 @@ import DownloadGateModal from '../components/ui/DownloadGateModal'
 import ReaderSettingsPanel from '../components/resource/ReaderSettingsPanel'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf } from '../lib/coverFor'
 import { audio as sharedAudio, cycleSleep, cycleSpeed as cycleAudioSpeed, loadResource, togglePlay as toggleAudio, useAudioPlayer } from '../lib/audioPlayer'
 
 GlobalWorkerOptions.workerSrc = new URL(
@@ -311,6 +312,7 @@ function ResourceReader() {
                   thumbnailUrl: r.thumbnail_url,
                   thumbnailStatus: r.thumbnail_status,
                   fileType: r.file_type,
+                  category: categoriesOf(r),
                   contributorName: r.contributor_name,
                   contributorAvatarUrl: r.contributor_avatar_url,
                   isAdminUpload: r.is_admin_upload,
@@ -1140,14 +1142,9 @@ function ResourceReader() {
             style={{
               width: 'min(52vw, 30vh)',
               height: 'min(52vw, 30vh)',
-              background: !resource?.thumbnail_url ? getFileGradient(id) : undefined,
             }}
           >
-            {resource?.thumbnail_url ? (
-              <img src={resource.thumbnail_url} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <span className="material-symbols-outlined text-white/70 text-6xl">graphic_eq</span>
-            )}
+            <ResourceCover src={resource?.thumbnail_url} type="audio" category={categoriesOf(resource)} title={resource?.title} />
           </div>
 
           <div className="text-center flex flex-col items-center gap-1 flex-shrink-0">

@@ -14,6 +14,8 @@ import { playBookmarkSaved, playBookmarkRemoved } from '../lib/transferFx'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
 import { useAuth } from '../contexts/AuthContext'
 import { ResourceDetailSkeleton } from '../components/ui/PageSkeletons'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType } from '../lib/coverFor'
 
 function formatMinutes(mins) {
   if (!mins) return null
@@ -89,6 +91,7 @@ function toRelatedItem(r, navigate) {
     thumbnailUrl: r.thumbnail_url,
     thumbnailStatus: r.thumbnail_status,
     fileType: r.file_type,
+    category: categoriesOf(r),
     contributorName: r.contributor_name,
     contributorAvatarUrl: r.contributor_avatar_url,
     isAdminUpload: r.is_admin_upload,
@@ -305,8 +308,10 @@ function ResourceDetail() {
   return (
     <div className="min-h-screen bg-background text-on-surface pb-32 md:pt-24 md:pl-80 lg:pr-80">
       <div className="relative w-full h-[52vh] min-h-[360px] overflow-hidden bg-surface-container-highest">
-        {resource.thumbnail_url && (
-          <img src={resource.thumbnail_url} alt={resource.title} className="w-full h-full object-cover" />
+        {kind !== 'video' ? (
+          <ResourceCover src={resource.thumbnail_url} type={coverType(resource.file_type)} category={categoriesOf(resource)} title={resource.title} />
+        ) : (
+          resource.thumbnail_url && <img src={resource.thumbnail_url} alt={resource.title} className="w-full h-full object-cover" />
         )}
         <div
           className="absolute inset-0 pointer-events-none"

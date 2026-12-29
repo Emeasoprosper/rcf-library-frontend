@@ -5,6 +5,8 @@ import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import LibraryLoader from '../components/ui/LibraryLoader'
 import { studyApi } from '../services/api'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType, isVideoFile } from '../lib/coverFor'
 
 const MODES = [
   { key: 'practice', label: 'Practice', hint: 'No timer', icon: 'school' },
@@ -188,7 +190,9 @@ function StudySaved() {
               >
                 <div className="flex gap-4 p-4">
                   <div className="w-20 h-28 flex-none rounded-lg overflow-hidden bg-surface-container-highest border border-outline/50 shadow-xl flex items-center justify-center">
-                    {item.thumbnail_url ? (
+                    {!isVideoFile(item.file_type) ? (
+                      <ResourceCover src={item.thumbnail_url} type={coverType(item.file_type)} category={categoriesOf(item)} title={item.title} />
+                    ) : item.thumbnail_url ? (
                       <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                     ) : (
                       <span className="material-symbols-outlined text-on-surface-variant text-3xl">menu_book</span>
@@ -269,7 +273,9 @@ function StudySaved() {
                             className="flex items-center gap-3 p-2 rounded-xl bg-surface-container border border-outline active:scale-[0.98] transition-transform"
                           >
                             <div className="w-10 h-12 flex-none rounded bg-surface-container-highest overflow-hidden flex items-center justify-center border border-outline/50">
-                              {pq.thumbnail_url ? (
+                              {!isVideoFile(pq.file_type) ? (
+                                <ResourceCover src={pq.thumbnail_url} type={coverType(pq.file_type)} category={categoriesOf(pq, "Past Questions")} title={pq.title} />
+                              ) : pq.thumbnail_url ? (
                                 <img src={pq.thumbnail_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                               ) : (
                                 <span className="material-symbols-outlined text-orange-400">quiz</span>

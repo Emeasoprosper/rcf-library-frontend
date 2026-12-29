@@ -8,6 +8,8 @@ import { useIsDesktopViewport } from '../../hooks/useIsDesktopViewport'
 import {
   closePlayer, collapseSheet, hasNext, nextChapter, openSheet, togglePlay, useAudioPlayer, useAudioTime,
 } from '../../lib/audioPlayer'
+import ResourceCover from '../ResourceCover'
+import { categoriesOf } from '../../lib/coverFor'
 import AudiobookPlayer from './AudiobookPlayer'
 import PodcastPlayer from '../podcasts/PodcastPlayer'
 import { usePanelPlayer } from '../podcasts/usePanelPlayer'
@@ -129,8 +131,13 @@ function NowPlayingBar() {
           className="flex-1 min-w-0 h-full flex items-center gap-3 text-left"
         >
           <span className="relative w-11 h-11 flex-none rounded-lg overflow-hidden bg-gradient-to-br from-[#7c5cf5] to-[#f97316] flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">headphones</span>
-            {track.cover && (
+            {isResource ? (
+              // Library audio: its picture, else the category cover.
+              <ResourceCover src={track.cover} type="audio" category={categoriesOf(track.resource)} title={track.title} />
+            ) : (
+              <span className="material-symbols-outlined text-[22px]">headphones</span>
+            )}
+            {!isResource && track.cover && (
               <img
                 key={track.cover}
                 src={track.cover}

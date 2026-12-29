@@ -26,6 +26,8 @@ import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
 import ChristmasBell from '../components/christmas/ChristmasBell'
 import { isChristmasSeason } from '../lib/season'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType } from '../lib/coverFor'
 
 const ads = []
 
@@ -105,7 +107,9 @@ function ContinueCard({ item, kind, progressLabel, onClick }) {
       onClick={onClick}
     >
       <div className={`absolute left-4 ${square ? '-top-3 w-[72px] h-[72px]' : '-top-4 w-16 h-24'} rounded-lg shadow-xl border border-white/10 overflow-hidden flex-shrink-0`}>
-        {showImage ? (
+        {kind !== 'video' ? (
+          <ResourceCover src={item.thumbnail_url} type={coverType(item.file_type)} category={categoriesOf(item)} title={item.title} />
+        ) : showImage ? (
           <img
             src={item.thumbnail_url}
             alt=""
@@ -206,6 +210,7 @@ function Home() {
           thumbnailUrl: r.thumbnail_url,
           thumbnailStatus: r.thumbnail_status,
           fileType: r.file_type,
+          category: categoriesOf(r),
           onClick: () => navigate(`/library/${r.id}`),
         })
 
@@ -251,6 +256,7 @@ function Home() {
               subtitle,
               thumbnailUrl: h.thumbnail_url,
               fileType: h.file_type,
+              category: categoriesOf(h),
               onClick: () => openReaderItem(h, kind, { isDesktop, openResource, navigate }),
             }
           })
@@ -458,6 +464,7 @@ function Home() {
                 key={rail.id}
                 title={rail.title}
                 imageUrl={rail.image_url}
+                category={rail.source === 'system' ? rail.title : null}
                 items={rail.items.map((r) => ({
                   id: r.id,
                   title: r.title,

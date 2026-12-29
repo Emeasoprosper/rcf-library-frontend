@@ -17,6 +17,8 @@ import { useHeaderAmbient } from '../contexts/HeaderAmbientContext'
 import { extractAccentColorMixedWithBlack } from '../lib/extractAccentColor'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { CollectionSkeleton } from '../components/ui/PageSkeletons'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType, isVideoFile } from '../lib/coverFor'
 
 const TABS = ['Sections', 'About', 'More Like This']
 // Fallback only, used until the real positions have been measured.
@@ -64,7 +66,9 @@ function ResourceListRow({ resource, isAdmin, onRemove, onMove, onDownload, onTo
     <div className="relative flex items-center gap-3 p-stack-sm rounded-xl bg-surface-container border border-outline mb-2">
       <button onClick={() => onOpen(resource)} className="flex items-center gap-3 flex-grow min-w-0 text-left">
         <div className="w-14 h-14 flex-none rounded-lg overflow-hidden bg-surface-container-high border border-outline/50">
-          {resource.thumbnail_url ? (
+          {!isVideoFile(resource.file_type) ? (
+            <ResourceCover src={resource.thumbnail_url} type={coverType(resource.file_type)} category={categoriesOf(resource)} title={resource.title} />
+          ) : resource.thumbnail_url ? (
             <img src={resource.thumbnail_url} alt="" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
@@ -180,6 +184,7 @@ function toRailResourceItem(resource, navigate) {
     fileType: resource.file_type,
     thumbnailUrl: resource.thumbnail_url,
     thumbnailStatus: resource.thumbnail_status,
+    category: categoriesOf(resource),
     subtitle: resource.chapter || resource.part || resource.volume || resource.edition || null,
     onClick: () => navigate(targetPathFor(resource)),
   }

@@ -3,6 +3,8 @@ import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import LibraryLoader from '../components/ui/LibraryLoader'
 import { communityApi } from '../services/api'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType, isVideoFile } from '../lib/coverFor'
 
 function groupByRecency(items) {
   const today = []
@@ -78,7 +80,9 @@ function ReadingHistory() {
                   }`}
                 >
                   <div className="w-14 h-20 bg-surface-container-highest rounded flex-shrink-0 flex items-center justify-center overflow-hidden border border-outline/50">
-                    {item.thumbnail_url ? (
+                    {!isVideoFile(item.file_type) ? (
+                      <ResourceCover src={item.thumbnail_url} type={coverType(item.file_type)} category={categoriesOf(item)} title={item.title} />
+                    ) : item.thumbnail_url ? (
                       <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                     ) : (
                       <span className="material-symbols-outlined text-on-surface-variant">menu_book</span>

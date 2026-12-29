@@ -10,6 +10,8 @@ import { getMediaKind, MEDIA_KIND_STYLE } from '../lib/mediaKind'
 import { useAuth } from '../contexts/AuthContext'
 import { GettingStarted, BrowseTile, BROWSE_COLORS } from '../components/search/SearchDiscover'
 import PodcastResults from '../components/search/PodcastResults'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType, isVideoFile } from '../lib/coverFor'
 
 // Canonical resource URL — see AppRoutes.jsx (<Route path="/library/:id" />)
 const resourceDetailPath = (id) => `/library/${id}`
@@ -37,6 +39,7 @@ function toCardProps(resource, openResource) {
     thumbnailUrl: resource.thumbnail_url,
     thumbnailStatus: resource.thumbnail_status,
     fileType: resource.file_type,
+    category: categoriesOf(resource),
     onClick: () => openResource(resource),
   }
 }
@@ -60,13 +63,15 @@ function saveRecents(items) {
 // Small thumbnail used in the Recent Searches dropdown row — real
 // thumbnail if we have one, otherwise an icon based on file type, sized
 // for a compact list row.
-function RecentThumb({ fileType, thumbnailUrl, thumbnailStatus }) {
+function RecentThumb({ fileType, thumbnailUrl, thumbnailStatus, category, title }) {
   const kind = getMediaKind(fileType)
   const style = MEDIA_KIND_STYLE[kind]
 
   return (
     <div className="w-14 h-14 flex-none rounded-lg bg-surface-container-high border border-outline overflow-hidden flex items-center justify-center">
-      {thumbnailUrl ? (
+      {!isVideoFile(fileType) ? (
+        <ResourceCover src={thumbnailUrl} type={coverType(fileType)} category={category} title={title} />
+      ) : thumbnailUrl ? (
         <img src={thumbnailUrl} alt="" loading="lazy" className="w-full h-full object-cover" />
       ) : (
         <span className="material-symbols-outlined text-on-surface-variant text-[22px]">
@@ -436,6 +441,7 @@ function Search() {
       thumbnailUrl: resource.thumbnail_url ?? resource.thumbnailUrl,
       thumbnailStatus: resource.thumbnail_status ?? resource.thumbnailStatus,
       fileType: resource.file_type ?? resource.fileType,
+      category: resource.category !== undefined || resource.categories ? categoriesOf(resource) : null,
     }
     const next = [stub, ...recents.filter((r) => r.id !== stub.id)].slice(0, 10)
     setRecents(next)
@@ -562,6 +568,8 @@ function Search() {
                           fileType={recent.fileType}
                           thumbnailUrl={recent.thumbnailUrl}
                           thumbnailStatus={recent.thumbnailStatus}
+                          category={recent.category}
+                          title={recent.title}
                         />
                         <div className="min-w-0">
                           <p className="font-body-md text-body-md font-semibold text-on-surface truncate">
@@ -717,6 +725,7 @@ function Search() {
                     thumbnailUrl={props.thumbnailUrl}
                     thumbnailStatus={props.thumbnailStatus}
                     fileType={props.fileType}
+                    category={props.category}
                     onClick={props.onClick}
                   />
                 )

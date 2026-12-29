@@ -2,28 +2,14 @@
 import FitLine from '../ui/FitLine'
 import { useEffect, useRef, useState } from 'react'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
+import ResourceCover from '../ResourceCover'
+import { coverType } from '../../lib/coverFor'
 
 function splitProgress(subtitle) {
   if (!subtitle) return null
   const match = /^(\d+%)\s*(.*)$/.exec(subtitle)
   if (!match) return null
   return { percent: match[1], rest: match[2] }
-}
-
-function Waveform() {
-  const bars = [18, 30, 46, 26, 58, 36, 72, 42, 64, 30, 52, 78, 38, 60, 28, 48, 68, 34, 54, 24]
-
-  return (
-    <div className="absolute inset-x-3 bottom-3 flex h-10 items-center gap-0.5 opacity-90" aria-hidden="true">
-      {bars.map((height, index) => (
-        <span
-          key={index}
-          className="flex-1 rounded-full bg-orange-300/90"
-          style={{ height: `${height}%` }}
-        />
-      ))}
-    </div>
-  )
 }
 
 // Arched rail: the cards sit flat on the screen along a gentle arch (like a
@@ -52,7 +38,9 @@ function bendCards(scroller, slots, cards) {
   })
 }
 
-function HorizontalRail({ title, items, imageUrl }) {
+// category: the rail's own category name (e.g. a category rail on Home), used
+// for an item's fallback cover when the item doesn't carry its own.
+function HorizontalRail({ title, items, imageUrl, category = null }) {
   const [imageFailed, setImageFailed] = useState(false)
   const scrollerRef = useRef(null)
   const slotRefs = useRef([])
@@ -132,7 +120,14 @@ function HorizontalRail({ title, items, imageUrl }) {
                   className="relative rounded-xl overflow-hidden mb-stack-sm will-change-transform shadow-[0_10px_24px_-14px_rgba(0,0,0,0.6)]"
                 >
                   <div className={`relative ${item.isCollection ? 'aspect-[4/3]' : style.aspect} w-full bg-surface-container`}>
-                    {item.thumbnailUrl ? (
+                    {!item.isCollection && kind !== 'video' ? (
+                      <ResourceCover
+                        src={item.thumbnailUrl}
+                        type={coverType(item.fileType)}
+                        category={item.category || category}
+                        title={item.title}
+                      />
+                    ) : item.thumbnailUrl ? (
                       <img
                         src={item.thumbnailUrl}
                         alt={item.title}
@@ -161,7 +156,6 @@ function HorizontalRail({ title, items, imageUrl }) {
                         </span>
                       </span>
                     )}
-                    {kind === 'audio' && !item.thumbnailUrl && <Waveform />}
 
                   </div>
 

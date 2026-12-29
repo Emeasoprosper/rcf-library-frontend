@@ -11,6 +11,8 @@ import { getOffline, saveReadingProgress } from '../../lib/offlineStorage'
 import { useActiveResource } from '../../contexts/ActiveResourceContext'
 import { extractAccentColorMixedWithBlack } from '../../lib/extractAccentColor'
 import ReaderSettingsPanel from '../resource/ReaderSettingsPanel'
+import ResourceCover from '../ResourceCover'
+import { categoriesOf } from '../../lib/coverFor'
 import { audio as sharedAudio, closePlayer, cycleSleep, cycleSpeed, loadResource, togglePlay as toggleAudio, useAudioPlayer } from '../../lib/audioPlayer'
 
 // This panel is part of the desktop layout, so pdf.js (large) is only
@@ -521,11 +523,7 @@ function MediaMiniPlayer({ resource, kind }) {
   return (
     <div className="h-full p-4 flex flex-col gap-2 overflow-hidden" style={{ background: bgGradient || undefined }}>
       <div className="flex-1 min-h-0 rounded-xl overflow-hidden bg-surface-container-high border border-outline flex items-center justify-center">
-        {resource.thumbnail_url ? (
-          <img src={resource.thumbnail_url} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <span className="material-symbols-outlined text-on-surface-variant text-4xl">headphones</span>
-        )}
+        <ResourceCover src={resource.thumbnail_url} type="audio" category={categoriesOf(resource)} title={resource.title} />
       </div>
       <div className="flex-none">
         <p className="font-label-md text-label-md font-semibold text-on-surface truncate">{resource.title}</p>

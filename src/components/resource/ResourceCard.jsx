@@ -5,6 +5,8 @@ import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
 import { getFileGradient } from '../../lib/fileGradient'
 import MediaTypeIcon from '../icons/MediaTypeIcon'
 import { resourcesApi } from '../../services/api'
+import ResourceCover from '../ResourceCover'
+import { coverType } from '../../lib/coverFor'
 
 const KIND_LABEL = { book: 'Book', audio: 'Audio', video: 'Video' }
 
@@ -14,7 +16,7 @@ function splitMeta(meta) {
   return { author: parts[0] || null, year: parts[1] || null }
 }
 
-function ResourceCard({ id, title, meta, tags, thumbnailUrl, thumbnailStatus, fileType, onClick }) {
+function ResourceCard({ id, title, meta, tags, thumbnailUrl, thumbnailStatus, fileType, category, onClick }) {
   const [imgFailed, setImgFailed] = useState(false)
   const [sharing, setSharing] = useState(false)
 
@@ -55,9 +57,25 @@ function ResourceCard({ id, title, meta, tags, thumbnailUrl, thumbnailStatus, fi
     >
       <div
         className="relative aspect-square w-full overflow-hidden rounded-md"
-        style={showImage ? undefined : { background: getFileGradient(gradientKey) }}
+        style={showImage || kind !== 'video' ? undefined : { background: getFileGradient(gradientKey) }}
       >
-        {showImage ? (
+        {kind !== 'video' ? (
+          <>
+            {/* Books and audio: the real thumbnail, else the category cover. */}
+            <ResourceCover
+              src={thumbnailUrl}
+              type={coverType(fileType)}
+              category={category}
+              title={title}
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
+            {isProcessing && !thumbnailUrl && (
+              <span className="absolute top-1.5 left-1.5 w-7 h-7 rounded-full bg-black/50 flex items-center justify-center" title="Preview being made">
+                <span className="material-symbols-outlined text-white text-[16px]">hourglass_top</span>
+              </span>
+            )}
+          </>
+        ) : showImage ? (
           <img
             src={thumbnailUrl}
             alt={title}

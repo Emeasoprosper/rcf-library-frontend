@@ -3,6 +3,8 @@ import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import LibraryLoader from '../components/ui/LibraryLoader'
 import { communityApi, resourcesApi } from '../services/api'
+import ResourceCover from '../components/ResourceCover'
+import { categoriesOf, coverType, isVideoFile } from '../lib/coverFor'
 
 function SavedResources() {
   const [view, setView] = useState('grid')
@@ -85,7 +87,9 @@ function SavedResources() {
                 {items.map((item) => (
                   <div key={item.id} className="group">
                     <div className="aspect-[3/4] w-full bg-surface-container border border-outline rounded-lg overflow-hidden mb-2 flex items-center justify-center transition-colors group-hover:border-on-surface-variant">
-                      {item.thumbnail_url ? (
+                      {!isVideoFile(item.file_type) ? (
+                        <ResourceCover src={item.thumbnail_url} type={coverType(item.file_type)} category={categoriesOf(item)} title={item.title} />
+                      ) : item.thumbnail_url ? (
                         <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                       ) : (
                         <span className="material-symbols-outlined text-on-surface-variant text-3xl">menu_book</span>
@@ -108,7 +112,9 @@ function SavedResources() {
                 {items.map((item) => (
                   <div key={item.id} className="flex items-center gap-4 p-stack-sm rounded-xl bg-surface-container border border-outline">
                     <div className="w-14 h-20 bg-surface-container-highest rounded flex-shrink-0 flex items-center justify-center overflow-hidden border border-outline/50">
-                      {item.thumbnail_url ? (
+                      {!isVideoFile(item.file_type) ? (
+                        <ResourceCover src={item.thumbnail_url} type={coverType(item.file_type)} category={categoriesOf(item)} title={item.title} />
+                      ) : item.thumbnail_url ? (
                         <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                       ) : (
                         <span className="material-symbols-outlined text-on-surface-variant">menu_book</span>

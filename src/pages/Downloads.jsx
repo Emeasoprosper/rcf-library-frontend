@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import { listDownloads, removeOffline } from '../lib/offlineStorage'
+import ResourceCover from '../components/ResourceCover'
+import { coverType, isVideoFile } from '../lib/coverFor'
 
 function formatSize(bytes) {
   if (!bytes) return ''
@@ -115,7 +117,10 @@ function Downloads() {
                     className="flex items-center gap-4 p-stack-sm rounded-xl bg-surface-container border border-outline text-left w-full cursor-pointer"
                   >
                     <div className="w-14 h-20 bg-surface-container-highest rounded flex-shrink-0 flex items-center justify-center overflow-hidden border border-outline/50">
-                      {showThumb ? (
+                      {!isVideoFile(item.fileType) ? (
+                        // Keeps the local-only picture rule: only a saved data URL is used.
+                        <ResourceCover src={showThumb ? item.thumbnail : null} type={coverType(item.fileType)} category={item.category} title={item.title} />
+                      ) : showThumb ? (
                         <img
                           src={item.thumbnail}
                           alt=""

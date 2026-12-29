@@ -1,5 +1,7 @@
 import FitLine from '../ui/FitLine'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../../lib/mediaKind'
+import ResourceCover from '../ResourceCover'
+import { coverType } from '../../lib/coverFor'
 
 function BookGrid({ title, items, onSeeAll, variant = 'default' }) {
   if (!items || items.length === 0) return null
@@ -29,7 +31,9 @@ function BookGrid({ title, items, onSeeAll, variant = 'default' }) {
                 }`}
               >
                 <div className={`relative ${style.aspect} w-full bg-surface-container`}>
-                  {book.thumbnailUrl ? (
+                  {kind !== 'video' ? (
+                    <ResourceCover src={book.thumbnailUrl} type={coverType(book.fileType)} category={book.category} title={book.title} />
+                  ) : book.thumbnailUrl ? (
                     <img
                       src={book.thumbnailUrl}
                       alt={book.title}
