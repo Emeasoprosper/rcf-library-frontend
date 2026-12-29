@@ -62,7 +62,7 @@ export default function ResourceCover({ src, type = "book", category, title, cla
   const useFallback = !src || isDrawnCard(src) || failedSrc === src;
   const picture = useFallback ? getCategoryCover(type, category) : src;
 
-  return (
+  const img = (
     <img
       src={picture}
       alt={title || "Library resource"}
@@ -70,10 +70,22 @@ export default function ResourceCover({ src, type = "book", category, title, cla
       onError={() => {
         if (!useFallback) setFailedSrc(src);
       }}
-      className={className}
+      className={useFallback ? undefined : className}
       // The category covers carry their name at the bottom: if a slot is
       // a different shape, keep the bottom (the name) in view.
       style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", ...(useFallback ? { objectPosition: "center bottom" } : null), ...style }}
     />
+  );
+
+  // A real thumbnail already shows its own title. On a category cover the
+  // title is written along the top (see .rc-title in index.css; hidden on
+  // very small thumbnails where it can't be read).
+  if (!useFallback || !title) return img;
+  return (
+    <div className={`rc-cover ${className || ""}`}>
+      {img}
+      <div className="rc-scrim" aria-hidden="true" />
+      <p className="rc-title" aria-hidden="true">{title}</p>
+    </div>
   );
 }

@@ -483,3 +483,45 @@ body::after {
     radial-gradient(ellipse 75% 36% at 100% 100%, rgba(150, 90, 50, 0.16), transparent 70%),
     radial-gradient(ellipse 75% 36% at 0% 100%, rgba(110, 80, 190, 0.14), transparent 70%);
 }
+
+/* Title on the category covers (components/ResourceCover.jsx). Sizes follow
+   the cover's width, so it reads the same on big and small cards. */
+.rc-cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+}
+.rc-scrim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 55%, transparent);
+}
+.rc-title {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 8cqw 8cqw 0;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(10px, 9cqw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  pointer-events: none;
+}
+@container (min-width: 88px) {
+  .rc-title { display: -webkit-box; }
+}
+@container (max-width: 87.98px) {
+  .rc-scrim { display: none; }
+}
