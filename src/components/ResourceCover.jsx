@@ -51,11 +51,15 @@ export function getCategoryCover(type, category) {
   return isAudio ? "/covers/audio/audio.webp" : "/covers/books/general.webp";
 }
 
+// The server marks cover cards it drew itself (no real preview) with
+// card=1 in the link. Those count as "no picture" here.
+const isDrawnCard = (url) => typeof url === "string" && /[?&]card=1(&|$)/.test(url);
+
 export default function ResourceCover({ src, type = "book", category, title, className, style }) {
   // Remembers which address failed, so a new src gets a fresh try
   // (same as resetting on src change, without an effect).
   const [failedSrc, setFailedSrc] = useState(null);
-  const useFallback = !src || failedSrc === src;
+  const useFallback = !src || isDrawnCard(src) || failedSrc === src;
   const picture = useFallback ? getCategoryCover(type, category) : src;
 
   return (

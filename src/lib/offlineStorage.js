@@ -35,7 +35,8 @@ async function requestPersistence() {
 // reason to fail the whole download. Callers fall back to the existing
 // icon/gradient placeholder UI, never to a broken <img>.
 async function resolveThumbnailToDataUrl(remoteUrl) {
-  if (!remoteUrl) return null
+  // A server-drawn card (card=1) isn't saved: Downloads shows the category cover instead.
+  if (!remoteUrl || /[?&]card=1(&|$)/.test(remoteUrl)) return null
   try {
     const res = await fetch(remoteUrl, { credentials: 'include' })
     if (!res.ok) return null
