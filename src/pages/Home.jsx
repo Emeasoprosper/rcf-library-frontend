@@ -7,6 +7,7 @@ import BottomNav from '../components/layout/BottomNav'
 import BookGrid from '../components/resource/BookGrid'
 import HorizontalRail from '../components/resource/HorizontalRail'
 import CollectionCard from '../components/resource/CollectionCard'
+import PodcastsTeaser from '../components/podcasts/PodcastsTeaser'
 import AdvertBanner from '../components/ui/AdvertBanner'
 import UpdatesList from '../components/ui/UpdatesList'
 import { HomeContentSkeleton, HomeContentSkeletonDesktop } from '../components/ui/PageSkeletons'
@@ -423,6 +424,8 @@ function Home() {
             </div>
           </section>
         )}
+
+        {!loading && <PodcastsTeaser />}
 
         {(() => {
           // Every rail-like block on the page, in display order, each as

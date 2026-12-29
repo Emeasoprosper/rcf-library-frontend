@@ -6,8 +6,12 @@
 // What is loaded (`track`) is either
 //   { kind: 'resource', id, resource, title, artist, cover }      a library audio
 //   { kind: 'audiobook', id, item, title, artist, cover, chapters, index }
+//   { kind: 'podcast', id, showId, show, title, artist, cover, notes, queue, index, preview }
+//     a podcast episode (from a feed's https address or our own library file).
+//     queue: the list it was started from (Up next); index: where it is in it.
+//     preview: an admin's test play of a feed not saved yet; nothing is remembered.
 import { useSyncExternalStore } from 'react'
-import { externalApi, resourcesApi } from '../services/api'
+import { externalApi, podcastsApi, resourcesApi } from '../services/api'
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2]
 const SLEEPS = [null, 15, 30, 45, 60]
@@ -38,6 +42,8 @@ let measuring = false // finding the length of a recording that doesn't state it
 let lastSave = 0
 let lastRetry = 0
 let heldByOther = 0
+let finishedId = null // a podcast episode that just ended: don't save its end as a place to resume
+const MAX_QUEUE = 200
 
 const stateListeners = new Set()
 const timeListeners = new Set()
@@ -66,7 +72,8 @@ function readPositions() {
 }
 function savePosition({ finished = false } = {}) {
   const { track, started, duration } = state
-  if (!track || !started || measuring) return
+  if (!track || !started || measuring || track.preview) return
+  if (!finished && track.id === finishedId) return
   lastSave = Date.now()
   // While a file is still loading, currentTime is 0: keep the real place.
   const at = resumeAt || audio.currentTime
@@ -81,6 +88,12 @@ function savePosition({ finished = false } = {}) {
   if (track.kind === 'resource' && duration) {
     resourcesApi.updateProgress(track.id, Math.min(100, Math.round((at / duration) * 100))).catch(() => {})
   }
+  // Podcasts: kept on the server too, so "Continue listening" works on any device.
+  if (track.kind === 'podcast') {
+    podcastsApi
+      .saveProgress(track.id, { position: finished ? 0 : Math.floor(at), duration: duration ? Math.round(duration) : undefined, completed: finished })
+      .catch(() => {})
+  }
 }
 
 // ---- loading and controls ----
@@ -89,6 +102,7 @@ function setSource(next, startAt = 0) {
   url = next
   resumeAt = startAt
   measuring = false
+  finishedId = null
   setTime(startAt)
   audio.defaultPlaybackRate = state.rate
   audio.src = next
@@ -147,6 +161,56 @@ export function loadResource(resource, blob) {
   return url
 }
 
+// Plays a podcast episode, from where this person stopped (this device first,
+// then what the server remembers). The episode is the API's row; for an
+// admin's test play pass { preview: true, audioUrl } instead of a saved one.
+// queue: the list it was picked from, so "next" and Up next follow it.
+export function playEpisode(episode, show = {}, { preview = false, queue = null } = {}) {
+  const src = preview ? episode.audioUrl : podcastsApi.episodeAudioUrl(episode)
+  const id = preview ? `preview:${src}` : episode.id
+  if (!src) return
+  const list = preview ? [] : (queue || [episode]).filter((e) => e && e.playable !== false).slice(0, MAX_QUEUE)
+  let index = list.findIndex((e) => e.id === id)
+  if (!preview && index < 0) {
+    list.unshift(episode)
+    index = 0
+  }
+  if (state.track?.kind === 'podcast' && state.track.id === id) {
+    if (queue) {
+      set({ track: { ...state.track, queue: list, index } })
+      updateMetadata()
+    }
+    if (audio.paused) play()
+    return
+  }
+  const keepSheet = state.sheetOpen && state.track?.kind === 'podcast'
+  savePosition()
+  set({
+    ...EMPTY,
+    rate: state.rate,
+    sleepMinutes: state.sleepMinutes,
+    sheetOpen: keepSheet,
+    track: {
+      kind: 'podcast',
+      id,
+      showId: preview ? null : show.id || episode.show_id || null,
+      show,
+      title: episode.title || 'Episode',
+      artist: show.title || episode.show_title || 'Podcast',
+      cover: episode.artwork_url || episode.artworkUrl || podcastsApi.artworkUrl(show.id ? show : episode) || null,
+      notes: episode.description || '',
+      queue: list,
+      index,
+      preview,
+    },
+  })
+  const local = preview ? null : readPositions()[`podcast:${id}`]
+  const startAt = preview || episode.completed ? 0 : local ? local.t : Number(episode.position_seconds) || 0
+  setSource(src, startAt)
+  updateMetadata()
+  play()
+}
+
 // Opens a LibriVox audiobook in the big player and starts it, from where the
 // person stopped last time.
 export function openAudiobook(item) {
@@ -203,16 +267,40 @@ export function playChapter(index, startAt = 0) {
   updateMetadata()
   play()
 }
-export const hasNext = () => Boolean(state.track?.chapters?.[state.track.index + 1])
+// "Next" and "previous" mean the next chapter of an audiobook, or the next
+// episode in a podcast's Up next list.
+const items = (track) => (track?.kind === 'podcast' ? track.queue : track?.chapters)
+export const hasNext = () => Boolean(items(state.track)?.[state.track.index + 1])
+export const hasPrev = () => Boolean(state.track && state.track.index > 0 && items(state.track)?.length)
 export function nextChapter() {
-  if (hasNext()) playChapter(state.track.index + 1)
+  if (!hasNext()) return
+  if (state.track.kind === 'podcast') playQueueItem(state.track.index + 1)
+  else playChapter(state.track.index + 1)
 }
 // Like every music app: "previous" first goes back to the start of this one.
 export function prevChapter() {
   const { track } = state
   if (track?.kind === 'audiobook' && track.index > 0 && audio.currentTime < 5) playChapter(track.index - 1)
+  else if (track?.kind === 'podcast' && track.index > 0 && audio.currentTime < 5) playQueueItem(track.index - 1)
   else seek(0)
 }
+
+// Podcast Up next.
+export function playQueueItem(i) {
+  const { track } = state
+  const episode = track?.kind === 'podcast' ? track.queue?.[i] : null
+  if (episode) playEpisode(episode, track.show || {}, { queue: track.queue })
+}
+export function removeFromQueue(i) {
+  const { track } = state
+  if (track?.kind !== 'podcast' || i === track.index || !track.queue?.[i]) return
+  const queue = track.queue.filter((_, n) => n !== i)
+  set({ track: { ...track, queue, index: i < track.index ? track.index - 1 : track.index } })
+  updateMetadata()
+}
+// Podcasts: back 15 seconds, forward 30 (the usual podcast-app steps).
+export const SKIP_BACK = 15
+export const SKIP_FORWARD = 30
 
 export const openSheet = () => set({ sheetOpen: true })
 export const collapseSheet = () => { if (state.sheetOpen) set({ sheetOpen: false }) }
@@ -332,12 +420,16 @@ audio.addEventListener('playing', () => { set({ ready: true }); updatePositionSt
 audio.addEventListener('waiting', () => set({ ready: false }))
 audio.addEventListener('ended', () => {
   if (measuring || !url) return
+  if (state.track?.kind === 'podcast') {
+    savePosition({ finished: true })
+    finishedId = state.track.id
+  }
   if (hasNext()) {
     nextChapter()
     return
   }
   set({ playing: false })
-  savePosition({ finished: true })
+  if (state.track?.kind !== 'podcast') savePosition({ finished: true })
 })
 audio.addEventListener('error', () => {
   if (!url) return
@@ -369,7 +461,7 @@ function updateMetadata() {
   navigator.mediaSession.metadata = new window.MediaMetadata({
     title: chapter?.title || track.title,
     artist: track.artist,
-    album: chapter ? track.title : 'RCF Library',
+    album: chapter ? track.title : track.kind === 'podcast' ? track.artist : 'RCF Library',
     artwork: [
       track.cover
         ? { src: new URL(track.cover, window.location.href).href }
@@ -380,14 +472,16 @@ function updateMetadata() {
     try { navigator.mediaSession.setActionHandler(action, fn) } catch { /* not supported here */ }
   }
   const isBook = track.kind === 'audiobook'
+  const isPodcast = track.kind === 'podcast'
+  const hasList = isBook || (isPodcast && track.queue?.length > 1)
   on('play', play)
   on('pause', pause)
   on('stop', closePlayer)
-  on('seekbackward', (d) => skip(-(d.seekOffset || 10)))
-  on('seekforward', (d) => skip(d.seekOffset || 10))
+  on('seekbackward', (d) => skip(-(d.seekOffset || (isPodcast ? SKIP_BACK : 10))))
+  on('seekforward', (d) => skip(d.seekOffset || (isPodcast ? SKIP_FORWARD : 10)))
   on('seekto', (d) => seek(d.seekTime))
-  on('previoustrack', isBook ? prevChapter : null)
-  on('nexttrack', isBook ? nextChapter : null)
+  on('previoustrack', hasList ? prevChapter : null)
+  on('nexttrack', hasList ? nextChapter : null)
 }
 function updatePositionState() {
   if (!navigator.mediaSession?.setPositionState || !Number.isFinite(audio.duration) || !audio.duration) return

@@ -12,11 +12,18 @@ const MODES = [
   { key: 'exam', label: 'Exam', hint: 'Timed + theory', icon: 'workspace_premium' },
 ]
 const LEVELS = ['easy', 'medium', 'hard']
+const TYPES = [
+  { key: 'objective', label: 'Objective' },
+  { key: 'theory', label: 'Theory' },
+  { key: 'mixed', label: 'Mixed' },
+]
 
 const STATUS = {
   ready: { label: 'AI ready', cls: 'bg-emerald-500/15 text-emerald-400', icon: 'check_circle' },
   none: { label: 'Not read yet', cls: 'bg-sky-500/15 text-sky-400', icon: 'auto_awesome' },
-  needs_ocr: { label: 'Scanned file', cls: 'bg-amber-500/15 text-amber-400', icon: 'document_scanner' },
+  queued: { label: 'AI reading soon', cls: 'bg-amber-500/15 text-amber-400', icon: 'document_scanner' },
+  reading: { label: 'AI reading now', cls: 'bg-amber-500/15 text-amber-400', icon: 'document_scanner' },
+  needs_ocr: { label: 'AI reading soon', cls: 'bg-amber-500/15 text-amber-400', icon: 'document_scanner' },
   unsupported: { label: 'No text', cls: 'bg-surface-container-highest text-on-surface-variant', icon: 'block' },
   failed: { label: 'Unreadable', cls: 'bg-error/15 text-error', icon: 'error' },
 }
@@ -32,6 +39,7 @@ function StudySaved() {
   const [openId, setOpenId] = useState(null)
   const [mode, setMode] = useState('practice')
   const [difficulty, setDifficulty] = useState('medium')
+  const [qtype, setQtype] = useState('mixed')
   const [count, setCount] = useState('')
   const [pageFrom, setPageFrom] = useState('')
   const [pageTo, setPageTo] = useState('')
@@ -76,11 +84,12 @@ function StudySaved() {
         resourceId,
         mode,
         difficulty,
+        type: qtype,
         count: count ? Number(count) : undefined,
         pageFrom: pageFrom ? Number(pageFrom) : undefined,
         pageTo: pageTo ? Number(pageTo) : undefined,
       })
-      navigate(`/reading-space/practice/${res.id}`)
+      navigate(`/reading-space/practice/${res.id}`, { state: { note: res.note || null } })
     } catch (err) {
       setError(err.message || 'Could not generate questions.')
       setGenerating(false)
@@ -165,7 +174,7 @@ function StudySaved() {
         <div className="grid gap-gutter md:grid-cols-2">
           {filtered.map((item) => {
             const status = STATUS[item.text_status] || STATUS.none
-            const blocked = ['needs_ocr', 'unsupported', 'failed'].includes(item.text_status)
+            const blocked = ['queued', 'reading', 'needs_ocr', 'unsupported', 'failed'].includes(item.text_status)
             const open = openId === item.id
             const past = pastByResource[item.id] || []
             return (
@@ -238,8 +247,8 @@ function StudySaved() {
 
                 {blocked && (
                   <p className="px-4 pb-4 -mt-1 font-label-sm text-label-sm text-on-surface-variant">
-                    {item.text_status === 'needs_ocr'
-                      ? 'Scanned file: questions need text reading, which is not done for this one yet.'
+                    {['queued', 'reading', 'needs_ocr'].includes(item.text_status)
+                      ? 'Scanned or handwritten file: our AI is reading it first. Questions open by themselves when it is done.'
                       : item.text_status === 'failed'
                         ? 'We could not read this file.'
                         : 'Questions are not available for this file type.'}
@@ -298,6 +307,25 @@ function StudySaved() {
                     </div>
 
                     <div>
+                      <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-2">Type</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {TYPES.map((t) => (
+                          <button
+                            key={t.key}
+                            onClick={() => setQtype(t.key)}
+                            className={`h-10 rounded-xl border font-label-md text-label-md transition-colors ${
+                              qtype === t.key
+                                ? 'bg-orange-500 border-orange-500 text-white'
+                                : 'bg-surface-container border-outline text-on-surface-variant'
+                            }`}
+                          >
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
                       <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-2">Difficulty</p>
                       <div className="grid grid-cols-3 gap-2">
                         {LEVELS.map((l) => (
@@ -335,7 +363,7 @@ function StudySaved() {
                       <span className={`material-symbols-outlined text-[20px] ${generating ? 'animate-spin' : ''}`}>
                         {generating ? 'progress_activity' : 'auto_awesome'}
                       </span>
-                      {generating ? 'Writing your questions… up to a minute' : 'Generate questions'}
+                      {generating ? 'Getting your questions… up to a minute' : 'Get questions'}
                     </button>
                   </div>
                 )}

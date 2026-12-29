@@ -13,6 +13,7 @@ const menuItems = [
   { icon: 'notifications', label: 'Notifications', to: '/notifications' },
   { icon: 'settings', label: 'Settings', to: '/settings' },
   { icon: 'help', label: 'Help & Support', to: '/help' },
+  { icon: 'info', label: 'About', to: '/about' },
 ]
 
 function categoryLabel(user) {

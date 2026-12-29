@@ -72,7 +72,7 @@ export function keepSessionFresh() {
 // a post) are tracked so a slow one shows "taking longer than expected,
 // please don't leave" (see lib/transferFx.js). Reads, and the quiet
 // background writes below, are not: they'd pop it up for no visible reason.
-const BACKGROUND_WRITES = /^\/(presence\/heartbeat|analytics\/|auth\/|push\/subscribe|notifications\/[^/]+\/read|resources\/[^/]+\/(progress|download)$|reading-space\/sessions)/
+const BACKGROUND_WRITES = /^\/(presence\/heartbeat|analytics\/|auth\/|push\/subscribe|notifications\/[^/]+\/read|resources\/[^/]+\/(progress|download)$|reading-space\/sessions|podcasts\/episodes\/[^/]+\/progress$)/
 
 export async function apiFetch(path, options = {}, _isRetry = false) {
   const method = (options.method || 'GET').toUpperCase()
@@ -678,6 +678,22 @@ export const studyApi = {
       body: JSON.stringify({ answers, durationSeconds }),
     }),
   deleteSet: (id) => apiFetch(`/study/question-sets/${id}`, { method: 'DELETE' }),
+  // Admin: how much of the library the AI has read, and the daily limit.
+  readingQueue: () => apiFetch('/study/reading-queue'),
+  setReadingLimit: (dailyLimit) =>
+    apiFetch('/study/reading-queue', { method: 'PATCH', body: JSON.stringify({ dailyLimit }) }),
+  setUserAiLimit: (userDailyLimit) =>
+    apiFetch('/study/reading-queue', { method: 'PATCH', body: JSON.stringify({ userDailyLimit }) }),
+  readingFiles: (status) => apiFetch(`/study/reading-files?status=${encodeURIComponent(status)}`),
+  retryReading: (id) => apiFetch(`/study/reading-files/${id}/retry`, { method: 'POST' }),
+  questionReports: (status = 'open') => apiFetch(`/study/question-reports?status=${encodeURIComponent(status)}`),
+  resolveReport: (id, action) =>
+    apiFetch(`/study/question-reports/${id}`, { method: 'PATCH', body: JSON.stringify({ action }) }),
+  // Practice by course: { courseCode, topic, type, count, mode }
+  courses: () => apiFetch('/study/courses'),
+  buildSet: (payload) => apiFetch('/study/question-sets/build', { method: 'POST', body: JSON.stringify(payload) }),
+  reportQuestion: (id, reason) =>
+    apiFetch(`/study/questions/${id}/report`, { method: 'POST', body: JSON.stringify({ reason }) }),
   pastQuestions: (resourceId) =>
     apiFetch(`/study/past-questions?resourceId=${encodeURIComponent(resourceId)}`),
 }
@@ -714,3 +730,86 @@ export const newsApi = {
   get: (id) => apiFetch(`/news/${id}`),
 }
 
+
+// About page: the developer folder. Reading is public; changes are admin only
+// (the server checks the role).
+function sendAboutForm(method, path, formData) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method, `${API_BASE}${path}`)
+    xhr.withCredentials = true
+    xhr.onload = () => {
+      let body = {}
+      try { body = JSON.parse(xhr.responseText || '{}') } catch { /* fall through */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body)
+      else reject(new Error(body.error || `Upload failed (${xhr.status})`))
+    }
+    xhr.onerror = () => reject(new Error('Network error during upload'))
+    xhr.send(formData)
+  })
+}
+
+export const aboutApi = {
+  get: () => apiFetch('/about'),
+  update: (payload) => apiFetch('/about', { method: 'PATCH', body: JSON.stringify(payload) }),
+  addPhoto: (file, caption = '') => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('caption', caption)
+    return sendAboutForm('POST', '/about/photos', fd)
+  },
+  replacePhoto: (id, file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return sendAboutForm('PUT', `/about/photos/${id}/file`, fd)
+  },
+  updatePhoto: (id, caption) => apiFetch(`/about/photos/${id}`, { method: 'PATCH', body: JSON.stringify({ caption }) }),
+  reorder: (ids) => apiFetch('/about/photos/order', { method: 'PUT', body: JSON.stringify({ ids }) }),
+  deletePhoto: (id) => apiFetch(`/about/photos/${id}`, { method: 'DELETE' }),
+  photoUrl: (photo) => `${API_BASE}/about/photos/${photo.id}/image?v=${encodeURIComponent(photo.updated_at || '')}`,
+}
+
+// Podcasts. Listening needs sign-in; everything under /admin is checked for
+// the admin role on the server.
+const qs = (params) => {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
+  const s = new URLSearchParams(clean).toString()
+  return s ? `?${s}` : ''
+}
+export const podcastsApi = {
+  list: ({ category, q } = {}) => apiFetch(`/podcasts${qs({ category, q })}`),
+  newEpisodes: ({ category, limit } = {}) => apiFetch(`/podcasts/episodes/new${qs({ category, limit })}`),
+  continueListening: () => apiFetch('/podcasts/continue'),
+  following: () => apiFetch('/podcasts/following'),
+  show: (id, { offset, limit } = {}) => apiFetch(`/podcasts/shows/${id}${qs({ offset, limit })}`),
+  follow: (id) => apiFetch(`/podcasts/shows/${id}/follow`, { method: 'POST' }),
+  unfollow: (id) => apiFetch(`/podcasts/shows/${id}/follow`, { method: 'DELETE' }),
+  saveProgress: (episodeId, { position, duration, completed }) =>
+    apiFetch(`/podcasts/episodes/${episodeId}/progress`, { method: 'PUT', body: JSON.stringify({ position, duration, completed }) }),
+  // Our own copy of a show's picture (uploaded by an admin), else the feed's.
+  artworkUrl: (show) =>
+    show?.has_artwork_file || show?.show_has_artwork_file
+      ? `${API_BASE}/podcasts/shows/${show.show_id || show.id}/artwork?v=${encodeURIComponent(show.updated_at || show.show_updated_at || '')}`
+      : show?.artwork_url || show?.show_artwork_url || null,
+  // Where an episode plays from: the feed's https address, or our library file.
+  episodeAudioUrl: (episode) => (episode.resource_id ? `${API_BASE}/resources/${episode.resource_id}/stream` : episode.audio_url),
+
+  admin: {
+    search: (term) => apiFetch(`/podcasts/admin/search${qs({ term })}`),
+    preview: (url) => apiFetch('/podcasts/admin/preview', { method: 'POST', body: JSON.stringify({ url }) }),
+    shows: (status) => apiFetch(`/podcasts/admin/shows${qs({ status })}`),
+    create: (payload) => apiFetch('/podcasts/admin/shows', { method: 'POST', body: JSON.stringify(payload) }),
+    update: (id, payload) => apiFetch(`/podcasts/admin/shows/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    refresh: (id) => apiFetch(`/podcasts/admin/shows/${id}/refresh`, { method: 'POST' }),
+    remove: (id) => apiFetch(`/podcasts/admin/shows/${id}`, { method: 'DELETE' }),
+    starterImport: () => apiFetch('/podcasts/admin/starter-import', { method: 'POST' }),
+    uploadArtwork: (id, file) => {
+      const fd = new FormData()
+      fd.append('file', file)
+      return sendAboutForm('POST', `/podcasts/admin/shows/${id}/artwork`, fd)
+    },
+    addEpisode: (id, resourceId) =>
+      apiFetch(`/podcasts/admin/shows/${id}/episodes`, { method: 'POST', body: JSON.stringify({ resourceId }) }),
+    removeEpisode: (episodeId) => apiFetch(`/podcasts/admin/episodes/${episodeId}`, { method: 'DELETE' }),
+  },
+}

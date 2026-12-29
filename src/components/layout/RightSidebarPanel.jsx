@@ -5,6 +5,33 @@
 import { useLocation } from 'react-router-dom'
 import SidebarReader from './SidebarReader'
 import { useActiveResource } from '../../contexts/ActiveResourceContext'
+import PodcastPlayerBody from '../podcasts/PodcastPlayerBody'
+import { usePanelPlayer } from '../podcasts/usePanelPlayer'
+import { closePlayer } from '../../lib/audioPlayer'
+
+// Desktop: a podcast plays here, in place of "Nothing playing".
+function PanelPodcastPlayer() {
+  return (
+    <section aria-label="Now playing" className="flex flex-col min-h-0 -mt-2">
+      <div className="flex items-center justify-between px-4 pb-2">
+        <p className="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant">
+          <span className="material-symbols-outlined text-[18px] text-orange-500">podcasts</span>
+          Now playing
+        </p>
+        <button
+          type="button"
+          onClick={closePlayer}
+          className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center"
+          aria-label="Stop and close"
+          title="Stop and close"
+        >
+          <span className="material-symbols-outlined text-on-surface-variant text-[20px]">close</span>
+        </button>
+      </div>
+      <PodcastPlayerBody variant="panel" />
+    </section>
+  )
+}
 
 function NothingPlayingState() {
   const subtitle = 'Read and listen to audios here'
@@ -32,6 +59,7 @@ function RightSidebarPanel() {
   const { activeResource, closeResource, inspector, closeInspector } = useActiveResource()
   const isAdmin = pathname.startsWith('/admin')
   const open = !isAdmin || !!activeResource || !!inspector
+  const podcastHere = usePanelPlayer()
 
   function closeAll() {
     closeResource()
@@ -71,6 +99,8 @@ function RightSidebarPanel() {
           </pre>
         ) : activeResource ? (
           <SidebarReader />
+        ) : podcastHere ? (
+          <PanelPodcastPlayer />
         ) : !isAdmin ? (
           <NothingPlayingState />
         ) : null}

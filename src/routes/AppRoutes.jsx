@@ -23,6 +23,10 @@ const Profile = lazy(() => import('../pages/Profile'))
 const Downloads = lazy(() => import('../pages/Downloads'))
 const ReadingHistory = lazy(() => import('../pages/ReadingHistory'))
 const HelpSupport = lazy(() => import('../pages/HelpSupport'))
+const About = lazy(() => import('../pages/About'))
+const Podcasts = lazy(() => import('../pages/Podcasts'))
+const PodcastShow = lazy(() => import('../pages/PodcastShow'))
+const AdminPodcasts = lazy(() => import('../pages/admin/AdminPodcasts'))
 const SavedResources = lazy(() => import('../pages/SavedResources'))
 const Settings = lazy(() => import('../pages/Settings'))
 const NotificationSettings = lazy(() => import('../pages/NotificationSettings'))
@@ -133,6 +137,9 @@ function AppRoutes() {
       <Route path="/reading-space/practice" element={<ProtectedRoute><StudyPractice /></ProtectedRoute>} />
       <Route path="/reading-space/practice/:setId" element={<ProtectedRoute><StudyPractice /></ProtectedRoute>} />
       <Route path="/help" element={<ProtectedRoute><HelpSupport /></ProtectedRoute>} />
+      <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
+      <Route path="/podcasts" element={<ProtectedRoute><Podcasts /></ProtectedRoute>} />
+      <Route path="/podcasts/:id" element={<ProtectedRoute><PodcastShow /></ProtectedRoute>} />
       <Route path="/saved" element={<ProtectedRoute><SavedResources /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
       <Route path="/settings/notifications" element={<ProtectedRoute><NotificationSettings /></ProtectedRoute>} />
@@ -157,6 +164,7 @@ function AppRoutes() {
       <Route path="/admin/birthdays" element={<AdminRoute><AdminBirthdays /></AdminRoute>} />
       <Route path="/admin/reviews" element={<AdminRoute><AdminReviews /></AdminRoute>} />
       <Route path="/admin/ai-library" element={<AdminRoute><AdminAiLibrary /></AdminRoute>} />
+      <Route path="/admin/podcasts" element={<AdminRoute><AdminPodcasts /></AdminRoute>} />
       <Route path="/library/:id" element={<ResourceDetail />} />
       <Route path="/collections/:id" element={<CollectionPage />} />
     </Routes>

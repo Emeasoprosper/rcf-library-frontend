@@ -2,7 +2,7 @@
 // /reading-space/practice          -> list of generated question sets
 // /reading-space/practice/:setId   -> take the set, then see results
 import { useState, useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import LibraryLoader from '../components/ui/LibraryLoader'
@@ -16,6 +16,203 @@ function formatClock(totalSeconds) {
   const m = Math.floor(totalSeconds / 60)
   const s = totalSeconds % 60
   return `${m}:${String(s).padStart(2, '0')}`
+}
+
+const MODES = [
+  { key: 'practice', label: 'Practice', hint: 'No timer' },
+  { key: 'cat', label: 'CAT', hint: 'Timed test' },
+  { key: 'exam', label: 'Exam', hint: 'Timed' },
+]
+const TYPES = [
+  { key: 'objective', label: 'Objective' },
+  { key: 'theory', label: 'Theory' },
+  { key: 'mixed', label: 'Mixed' },
+]
+const fieldClass =
+  'w-full h-11 px-3 bg-surface-container-low border border-outline rounded-xl text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all font-body-md'
+
+function Chips({ items, value, onChange }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {items.map((it) => (
+        <button
+          key={it.key}
+          type="button"
+          onClick={() => onChange(it.key)}
+          className={`flex flex-col items-center justify-center min-h-10 py-1.5 rounded-xl border font-label-md text-label-md transition-colors ${
+            value === it.key ? 'bg-orange-500 border-orange-500 text-white' : 'bg-surface-container-low border-outline text-on-surface-variant'
+          }`}
+        >
+          {it.label}
+          {it.hint && <span className="text-[10px] opacity-80">{it.hint}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Practice by course: saved questions first (real past questions, then
+// checked AI ones); the AI only writes what is missing.
+function CourseBuilder() {
+  const navigate = useNavigate()
+  const [courses, setCourses] = useState(null)
+  const [aiLeft, setAiLeft] = useState(null)
+  const [course, setCourse] = useState('')
+  const [topic, setTopic] = useState('')
+  const [qtype, setQtype] = useState('mixed')
+  const [mode, setMode] = useState('practice')
+  const [count, setCount] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    studyApi
+      .courses()
+      .then((res) => {
+        setCourses(res.items || [])
+        setAiLeft(res.aiLeft ?? null)
+      })
+      .catch(() => setCourses([]))
+  }, [])
+
+  if (!courses || courses.length === 0) return null
+  const picked = courses.find((c) => c.code.toLowerCase() === course.trim().toLowerCase())
+
+  const start = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await studyApi.buildSet({
+        courseCode: course.trim(),
+        topic: topic.trim(),
+        type: qtype,
+        mode,
+        count: count ? Number(count) : undefined,
+      })
+      navigate(`/reading-space/practice/${res.id}`, { state: { note: res.note || null } })
+    } catch (err) {
+      setError(err.message || 'Could not get questions.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="mb-stack-lg p-4 rounded-2xl border border-outline bg-gradient-to-br from-orange-500/15 via-surface-container to-surface-container flex flex-col gap-3">
+      <div>
+        <h2 className="font-headline-md text-headline-md font-display text-on-surface">Practice by course</h2>
+        <p className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+          Real past questions come first. AI only writes new ones from the library&apos;s own material.
+        </p>
+      </div>
+      <input
+        list="study-course-list"
+        value={course}
+        onChange={(e) => setCourse(e.target.value)}
+        placeholder="Course code, e.g. CSC 415"
+        className={fieldClass}
+      />
+      <datalist id="study-course-list">
+        {courses.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.title || ''}
+          </option>
+        ))}
+      </datalist>
+      {picked && (
+        <p className="font-label-sm text-label-sm text-on-surface-variant -mt-1">
+          {picked.title ? `${picked.title} • ` : ''}
+          {picked.materials} notes/books • {picked.pastFiles} past papers • {picked.saved} saved questions
+        </p>
+      )}
+      <input
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+        maxLength={80}
+        placeholder="Topic (optional), e.g. osmosis"
+        className={fieldClass}
+      />
+      <Chips items={TYPES} value={qtype} onChange={setQtype} />
+      <Chips items={MODES} value={mode} onChange={setMode} />
+      <input type="number" min={5} max={30} value={count} onChange={(e) => setCount(e.target.value)} placeholder="How many (5 to 30)" className={fieldClass} />
+      {error && <p className="font-label-sm text-label-sm text-error">{error}</p>}
+      <button
+        onClick={start}
+        disabled={busy || !course.trim()}
+        className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 font-label-md text-label-md font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-lg shadow-orange-500/20 disabled:opacity-50 ${
+          busy ? 'cursor-wait' : 'active:scale-[0.98] transition-transform'
+        }`}
+      >
+        <span className={`material-symbols-outlined text-[20px] ${busy ? 'animate-spin' : ''}`}>{busy ? 'progress_activity' : 'quiz'}</span>
+        {busy ? 'Getting your questions…' : 'Get questions'}
+      </button>
+      {aiLeft !== null && (
+        <p className="font-label-sm text-label-sm text-on-surface-variant text-center">
+          AI question requests left today: {aiLeft}. Saved questions don&apos;t use any.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function OriginTag({ label }) {
+  if (!label) return null
+  const past = label === 'Past question'
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm ${
+        past ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'
+      }`}
+    >
+      <span className="material-symbols-outlined text-[14px]">{past ? 'history_edu' : 'auto_awesome'}</span>
+      {label}
+    </span>
+  )
+}
+
+function ReportButton({ questionId }) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [state, setState] = useState('idle') // idle | sending | done | error
+  if (state === 'done') {
+    return <p className="font-label-sm text-label-sm text-on-surface-variant mt-2">Reported. An admin will check it. Thank you.</p>
+  }
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="mt-2 inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-error">
+        <span className="material-symbols-outlined text-[16px]">flag</span>
+        Report question
+      </button>
+    )
+  }
+  const send = async () => {
+    setState('sending')
+    try {
+      await studyApi.reportQuestion(questionId, reason)
+      setState('done')
+    } catch {
+      setState('error')
+    }
+  }
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <input
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        maxLength={500}
+        placeholder="What is wrong? (wrong answer, unclear, not in the material…)"
+        className={fieldClass}
+      />
+      <div className="flex gap-2">
+        <button onClick={send} disabled={state === 'sending'} className="px-3 h-9 rounded-lg bg-error/15 text-error font-label-md text-label-md disabled:opacity-60">
+          {state === 'sending' ? 'Sending…' : 'Send report'}
+        </button>
+        <button onClick={() => setOpen(false)} className="px-3 h-9 rounded-lg border border-outline text-on-surface-variant font-label-md text-label-md">
+          Cancel
+        </button>
+      </div>
+      {state === 'error' && <p className="font-label-sm text-label-sm text-error">Could not send. Try again.</p>}
+    </div>
+  )
 }
 
 function SetList() {
@@ -51,6 +248,8 @@ function SetList() {
           </div>
         )}
         {loading && <LibraryLoader size={120} fullScreen />}
+
+        {!loading && <CourseBuilder />}
 
         {!loading && sets.length === 0 && !error && (
           <div className="flex flex-col items-center text-center py-stack-lg">
@@ -100,6 +299,8 @@ function SetList() {
 }
 
 function Quiz({ setId }) {
+  const location = useLocation()
+  const note = location.state?.note || null
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -107,7 +308,7 @@ function Quiz({ setId }) {
   const [result, setResult] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [remaining, setRemaining] = useState(null)
-  const startedAt = useRef(Date.now())
+  const startedAt = useRef(0) // set when the set has loaded
   const submitRef = useRef(null)
   const timed = remaining !== null
 
@@ -165,6 +366,12 @@ function Quiz({ setId }) {
         )}
         {loading && <LibraryLoader size={120} fullScreen />}
 
+        {note && !result && (
+          <div className="mb-stack-md p-stack-md rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <p className="font-body-md text-body-md text-amber-300">{note}</p>
+          </div>
+        )}
+
         {data && !result && (
           <>
             <div className="flex items-start justify-between gap-3 mb-stack-md">
@@ -184,7 +391,12 @@ function Quiz({ setId }) {
             <div className="flex flex-col gap-stack-md">
               {data.questions.map((q) => (
                 <div key={q.id} className="p-stack-md rounded-xl bg-surface-container border border-outline">
-                  <p className="font-body-md text-body-md font-semibold text-on-surface mb-3">
+                  {q.origin_label && (
+                    <div className="mb-2">
+                      <OriginTag label={q.origin_label} />
+                    </div>
+                  )}
+                  <p className="font-body-md text-body-md font-semibold text-on-surface mb-3 whitespace-pre-wrap">
                     {q.position}. {q.prompt}
                   </p>
                   {q.kind === 'mcq' ? (
@@ -258,7 +470,12 @@ function Quiz({ setId }) {
                     : 'bg-surface-container border-outline'
                   }`}
                 >
-                  <p className="font-body-md text-body-md font-semibold text-on-surface mb-2">
+                  {q.origin_label && (
+                    <div className="mb-2">
+                      <OriginTag label={q.origin_label} />
+                    </div>
+                  )}
+                  <p className="font-body-md text-body-md font-semibold text-on-surface mb-2 whitespace-pre-wrap">
                     {q.position}. {q.prompt}
                   </p>
                   {q.kind === 'mcq' ? (
@@ -281,6 +498,22 @@ function Quiz({ setId }) {
                   {q.explanation && (
                     <p className="font-label-sm text-label-sm text-on-surface-variant mt-2">{q.explanation}</p>
                   )}
+                  {q.sourceTitle && (
+                    <Link
+                      to={`/resources/${q.sourceId}/read`}
+                      className="mt-2 inline-flex items-center gap-1 font-label-sm text-label-sm text-primary"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">menu_book</span>
+                      {q.origin === 'past' ? 'From the past paper' : 'From'}: {q.sourceTitle}
+                      {q.sourcePage ? `, page ${q.sourcePage}` : ''}
+                    </Link>
+                  )}
+                  {q.origin === 'past' && (
+                    <p className="font-label-sm text-label-sm text-on-surface-variant mt-1">
+                      The question is real. Past papers don&apos;t include answers, so the answer was written by AI. Check it with your notes.
+                    </p>
+                  )}
+                  {data?.canReport && <ReportButton questionId={q.id} />}
                 </div>
               ))}
             </div>

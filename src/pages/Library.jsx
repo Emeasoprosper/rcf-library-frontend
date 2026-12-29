@@ -1,6 +1,6 @@
 // RCFMOUAULIBRARYreact/student-dashboard/src/pages/Library.jsx
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import TopAppBar from '../components/layout/TopAppBar'
 import BottomNav from '../components/layout/BottomNav'
 import ResourceCard from '../components/resource/ResourceCard'
@@ -144,6 +144,13 @@ function Library() {
 
           <div className="relative">
             <div data-tour="lib-tabs" className="flex gap-stack-sm overflow-x-auto no-scrollbar snap-x snap-mandatory [mask-image:linear-gradient(to_right,black_92%,transparent)]">
+              <Link
+                to="/podcasts"
+                className="flex-none snap-start inline-flex items-center gap-1 px-4 py-2 rounded-full font-label-md text-label-md whitespace-nowrap border border-orange-500/60 text-orange-500 hover:bg-orange-500/10"
+              >
+                <span className="material-symbols-outlined text-[18px]">podcasts</span>
+                Podcasts
+              </Link>
               {tabs.map((tab) => (
                 <button
                   key={tab.label}

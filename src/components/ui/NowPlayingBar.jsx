@@ -9,6 +9,8 @@ import {
   closePlayer, collapseSheet, hasNext, nextChapter, openSheet, togglePlay, useAudioPlayer, useAudioTime,
 } from '../../lib/audioPlayer'
 import AudiobookPlayer from './AudiobookPlayer'
+import PodcastPlayer from '../podcasts/PodcastPlayer'
+import { usePanelPlayer } from '../podcasts/usePanelPlayer'
 
 const NOT_TEXT = ['button', 'checkbox', 'radio', 'file', 'submit', 'range', 'color']
 const isTextField = (el) =>
@@ -86,9 +88,12 @@ function NowPlayingBar() {
   }, [pathname])
 
   const isResource = track?.kind === 'resource'
+  // Desktop: the right-hand panel is the podcast player (see usePanelPlayer).
+  const inPanel = usePanelPlayer()
   // Already looking at this audio's own player? Then no bar is needed.
   const onItsPage =
-    isResource && (pathname === `/resources/${track.id}/read` || (isDesktop && activeResource?.id === track.id))
+    inPanel ||
+    (isResource && (pathname === `/resources/${track.id}/read` || (isDesktop && activeResource?.id === track.id)))
   const show = Boolean(track && started && !sheetOpen && !onItsPage && !(typing && !isDesktop))
   const edge = useBottomEdge(show, pathname)
 
@@ -99,6 +104,7 @@ function NowPlayingBar() {
   }, [show])
 
   if (track?.kind === 'audiobook' && sheetOpen) return <AudiobookPlayer />
+  if (track?.kind === 'podcast' && sheetOpen && !inPanel) return <PodcastPlayer />
   if (!show) return null
 
   const chapter = track.chapters?.[track.index]

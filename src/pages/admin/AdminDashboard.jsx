@@ -7,6 +7,8 @@ import { adminApi, presenceApi } from '../../services/api'
 import { useAuth } from '../../contexts/AuthContext'
 import { useActiveResource } from '../../contexts/ActiveResourceContext'
 import { usePresence } from '../../contexts/PresenceContext'
+import AiReadingCard from '../../components/admin/AiReadingCard'
+import QuestionReportsCard from '../../components/admin/QuestionReportsCard'
 
 const quickLinks = [
   { to: '/admin/uploads', icon: 'upload', label: 'Review Uploads', gradient: 'from-blue-500 to-cyan-400' },
@@ -20,6 +22,7 @@ const quickLinks = [
   { to: '/admin/birthdays', icon: 'cake', label: 'Birthdays', gradient: 'from-pink-500 to-orange-400' },
   { to: '/admin/reviews', icon: 'reviews', label: 'Reviews & Complaints', gradient: 'from-amber-500 to-rose-400' },
   { to: '/admin/ai-library', icon: 'auto_awesome', label: 'AI Library', gradient: 'from-violet-500 to-fuchsia-400' },
+  { to: '/admin/podcasts', icon: 'podcasts', label: 'Podcasts', gradient: 'from-orange-500 to-pink-400' },
   { to: '/admin/whatsapp', icon: 'smart_toy', label: 'WhatsApp Bot', gradient: 'from-emerald-500 to-green-400', superadminOnly: true },
 ]
 
@@ -250,6 +253,9 @@ function AdminDashboard() {
             </button>
           </div>
         </section>
+
+        <AiReadingCard canEdit={user?.role === 'superadmin'} />
+        <QuestionReportsCard />
 
         <button
           onClick={() => navigate('/reading-space')}
