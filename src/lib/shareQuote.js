@@ -26,9 +26,16 @@ async function cardToBlob(el) {
 }
 
 // Returns 'shared' | 'downloaded' | 'cancelled'.
-export async function shareQuoteCard(el, { text, by }) {
+// kind + label given: a clean wide picture in the season's look
+// (quoteShareImage.js); otherwise a snapshot of the card element.
+export async function shareQuoteCard(el, { text, by, kind, label }) {
   const message = `“${text}”\n— ${by}\n\nDaily verses and study tips on RCF MOUAU Library 📚\n${SITE_URL}`
-  const blob = el ? await cardToBlob(el).catch(() => null) : null
+  let blob = null
+  if (kind) {
+    const { drawQuoteImage } = await import('./quoteShareImage')
+    blob = await drawQuoteImage({ kind, label, text, by }).catch(() => null)
+  }
+  if (!blob && el) blob = await cardToBlob(el).catch(() => null)
   const file = blob ? new File([blob], 'rcf-daily-word.png', { type: 'image/png' }) : null
 
   try {

@@ -72,7 +72,7 @@ export function keepSessionFresh() {
 // a post) are tracked so a slow one shows "taking longer than expected,
 // please don't leave" (see lib/transferFx.js). Reads, and the quiet
 // background writes below, are not: they'd pop it up for no visible reason.
-const BACKGROUND_WRITES = /^\/(presence\/heartbeat|analytics\/|auth\/|push\/subscribe|notifications\/[^/]+\/read|resources\/[^/]+\/(progress|download)$|reading-space\/sessions|podcasts\/episodes\/[^/]+\/progress$)/
+const BACKGROUND_WRITES = /^\/(presence\/heartbeat|analytics\/|auth\/|push\/subscribe|notifications\/[^/]+\/read|resources\/[^/]+\/(progress|download)$|reading-space\/sessions|podcasts\/episodes\/[^/]+\/progress$|quotes\/[^/]+\/like$)/
 
 export async function apiFetch(path, options = {}, _isRetry = false) {
   const method = (options.method || 'GET').toUpperCase()
@@ -299,6 +299,13 @@ export const authApi = {
     apiFetch('/auth/privacy', { method: 'PATCH', body: JSON.stringify(payload) }),
   updateMe: (payload) =>
     apiFetch('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
+}
+
+// Hearts on the verse / quote of the day (same count for everyone).
+export const quotesApi = {
+  likes: (ids) => apiFetch(`/quotes/likes?ids=${encodeURIComponent(ids.join(','))}`),
+  like: (id) => apiFetch(`/quotes/${encodeURIComponent(id)}/like`, { method: 'POST' }),
+  unlike: (id) => apiFetch(`/quotes/${encodeURIComponent(id)}/like`, { method: 'DELETE' }),
 }
 
 export const engagementApi = {

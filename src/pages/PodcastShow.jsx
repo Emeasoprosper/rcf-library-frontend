@@ -210,64 +210,32 @@ function PodcastShow() {
 
           <div className="-mt-6 px-margin-mobile md:max-w-5xl md:mx-auto flex flex-col gap-stack-md">
             {isAdmin && (
-              <section className="relative z-10 rounded-2xl bg-surface-container border border-outline shadow-[0_8px_30px_rgba(0,0,0,0.25)] overflow-hidden" aria-label="Admin">
-                <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-outline">
-                  <p className="inline-flex items-center gap-2 font-label-md text-label-md font-semibold text-on-surface">
-                    <span className="material-symbols-outlined text-[18px] text-orange-500">shield_person</span>
-                    Admin
-                  </p>
-                  <span className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-semibold ${
-                    show.status === 'published' ? 'bg-emerald-500/15 text-emerald-500' : show.status === 'hidden' ? 'bg-on-surface/10 text-on-surface-variant' : 'bg-amber-500/15 text-amber-500'
-                  }`}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                    {show.status === 'published' ? 'Live for students' : show.status === 'hidden' ? 'Hidden' : 'Waiting for approval'}
-                  </span>
-                </div>
-
-                <div className="px-4 py-3 flex flex-col gap-3">
-                  {show.admin_note && (
-                    <p className="text-[14px] leading-relaxed text-on-surface">{show.admin_note}</p>
+              <section aria-label="Admin" className="relative z-10 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[13px]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Admin</span>
+                {show.admin_note && <span className="flex-1 min-w-[12rem] text-on-surface-variant">{show.admin_note}</span>}
+                <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 ml-auto">
+                  {show.status !== 'published' && (
+                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('published')} className="font-semibold text-orange-500 hover:underline disabled:opacity-50">
+                      {busy === 'published' ? 'Publishing…' : 'Publish'}
+                    </button>
                   )}
-                  {show.refresh_error && (
-                    <p className="flex items-start gap-1.5 text-[13px] text-error">
-                      <span className="material-symbols-outlined text-[16px] mt-px">error</span>
-                      Couldn’t update the episodes last time: {show.refresh_error}
-                    </p>
+                  {show.source_type === 'rss' && (
+                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('refresh')} className="text-on-surface hover:underline disabled:opacity-50">
+                      {busy === 'refresh' ? 'Checking…' : 'Check for new episodes'}
+                    </button>
                   )}
                   {show.rss_url && (
-                    <a href={show.rss_url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 h-9 px-3 rounded-lg bg-surface-container-low border border-outline text-[12px] text-on-surface-variant hover:text-on-surface min-w-0">
-                      <span className="material-symbols-outlined text-[16px] flex-none">link</span>
-                      <span className="truncate font-mono">{show.rss_url.replace(/^https?:\/\//, '')}</span>
-                      <span className="material-symbols-outlined text-[16px] flex-none ml-auto opacity-60 group-hover:opacity-100">open_in_new</span>
-                    </a>
+                    <a href={show.rss_url} target="_blank" rel="noopener noreferrer" className="text-on-surface hover:underline">Feed</a>
                   )}
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {show.status !== 'published' && (
-                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('published')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[14px] font-semibold disabled:opacity-50">
-                        <span className="material-symbols-outlined text-[18px]">check</span>
-                        {busy === 'published' ? 'Publishing…' : 'Publish'}
-                      </button>
-                    )}
-                    {show.source_type === 'rss' && (
-                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('refresh')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-on-surface/10 hover:bg-on-surface/15 text-on-surface text-[14px] font-semibold disabled:opacity-50">
-                        <span className={`material-symbols-outlined text-[18px] ${busy === 'refresh' ? 'animate-spin' : ''}`}>refresh</span>
-                        {busy === 'refresh' ? 'Checking…' : 'Check for new episodes'}
-                      </button>
-                    )}
-                    {show.status !== 'hidden' && (
-                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('hidden')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-error/40 text-error hover:bg-error/10 text-[14px] font-semibold disabled:opacity-50">
-                        <span className="material-symbols-outlined text-[18px]">visibility_off</span>
-                        Hide
-                      </button>
-                    )}
-                    <Link to="/admin/podcasts" className="inline-flex items-center gap-1 h-10 px-3 ml-auto text-[14px] font-semibold text-orange-500 hover:text-orange-600">
-                      All podcasts
-                      <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                    </Link>
-                  </div>
-                  {adminMsg && <p role="status" className="text-[13px] text-on-surface-variant">{adminMsg}</p>}
-                </div>
+                  {show.status !== 'hidden' && (
+                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('hidden')} className="text-on-surface-variant hover:text-error hover:underline disabled:opacity-50">
+                      Hide
+                    </button>
+                  )}
+                  <Link to="/admin/podcasts" className="text-on-surface-variant hover:text-on-surface hover:underline">Manage</Link>
+                </span>
+                {show.refresh_error && <p className="basis-full text-error">Couldn’t update last time: {show.refresh_error}</p>}
+                {adminMsg && <p role="status" className="basis-full text-on-surface-variant">{adminMsg}</p>}
               </section>
             )}
 

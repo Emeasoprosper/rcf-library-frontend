@@ -10,10 +10,43 @@ import { useAuth } from '../../contexts/AuthContext'
 import { QuoteActions } from './Engagement'
 import { verseOfTheDay, tipOfTheDay } from '../../lib/dailyInspiration'
 import { useFitCard } from '../../lib/fitText'
+import { isChristmasSeason } from '../../lib/season'
 
 const SEEN_KEY = 'rcf_daily_word_seen'
 const SWIPE_AWAY = 90
 const lagosDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
+
+// In season: the same cards as on Home (warm verse with the tree, the quote
+// with the snowman, red ribbon). The rest of the year: the plain white card.
+function SeasonalDeckCard({ cardRef, kind, label, text, by, drag, leaving }) {
+  useFitCard(cardRef, text)
+  const x = leaving ? leaving * 600 : drag
+  const verse = kind === 'verse'
+  return (
+    <article
+      ref={cardRef}
+      className={`${verse ? 'xs-verse' : 'xs-quote'} relative w-full aspect-square overflow-hidden rounded-[24px] shadow-2xl px-6 pt-14 pb-6 flex flex-col touch-pan-y select-none`}
+      style={{
+        transform: `translateX(${x}px) rotate(${x / 18}deg)`,
+        transition: drag && !leaving ? 'none' : 'transform 0.3s ease',
+      }}
+    >
+      <span className="xs-ribbon" style={{ left: 18, top: 18, fontSize: 12, padding: '6px 14px' }}>{label}</span>
+      <img
+        src={verse ? '/christmas/tree.webp' : '/christmas/snowman.webp'}
+        alt=""
+        draggable="false"
+        className="xs-deco pointer-events-none absolute right-2 bottom-0 h-[62%] w-[38%] object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]"
+      />
+      <div data-fit-region className="relative flex-1 min-h-0 w-[64%] flex items-center overflow-hidden">
+        <p data-fit-text className={`leading-snug break-words ${verse ? 'text-[#1c1c1c]' : 'xs-muted'}`} style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          {text}
+        </p>
+      </div>
+      <p className={`relative w-[64%] text-[14px] font-extrabold ${verse ? 'text-[#1c1c1c]' : 'xs-muted'}`}>{by}</p>
+    </article>
+  )
+}
 
 function DeckCard({ cardRef, label, text, by, drag, leaving }) {
   useFitCard(cardRef, text)
@@ -87,10 +120,12 @@ function DailyWordPopup() {
   const day = lagosDay()
   const verse = verseOfTheDay()
   const tip = tipOfTheDay()
+  const xmas = isChristmasSeason()
   const cards = [
-    { id: `${day}-verse`, label: 'Verse of the day', text: verse.text, by: verse.ref },
-    { id: `${day}-tip`, label: 'Study tip of the day', text: tip.text, by: 'RCF Library' },
+    { id: `${day}-verse`, kind: 'verse', label: 'Verse of the day', text: verse.text, by: verse.ref },
+    { id: `${day}-tip`, kind: 'tip', label: xmas ? 'Quote of the day' : 'Study tip of the day', text: tip.text, by: 'RCF Library' },
   ]
+  const Card = xmas ? SeasonalDeckCard : DeckCard
   const card = cards[index]
   const behind = cards.length - index - 1
 
@@ -153,11 +188,11 @@ function DailyWordPopup() {
         >
           {behind >= 1 && <span className="absolute left-[4%] right-[4%] bottom-3 h-16 rounded-[22px] bg-white/80" aria-hidden="true" />}
           <span className="absolute left-[8%] right-[8%] bottom-0 h-16 rounded-[22px] bg-white/50" aria-hidden="true" />
-          <DeckCard key={card.id} cardRef={cardRef} label={card.label} text={card.text} by={card.by} drag={drag} leaving={leaving} />
+          <Card key={card.id} cardRef={cardRef} kind={card.kind} label={card.label} text={card.text} by={card.by} drag={drag} leaving={leaving} />
         </div>
 
         <div className="mt-6">
-          <QuoteActions key={card.id} id={card.id} text={card.text} by={card.by} cardRef={cardRef} round onClose={() => next(-1)} />
+          <QuoteActions key={card.id} id={card.id} text={card.text} by={card.by} kind={card.kind} label={card.label} cardRef={cardRef} round onClose={() => next(-1)} />
         </div>
         <p className="mt-3 text-[11px] text-white/60">
           {index + 1 < cards.length ? 'Swipe or tap ✕ for the next one' : 'Tap ✕ to finish'}

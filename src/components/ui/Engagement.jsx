@@ -4,7 +4,9 @@
 import FitLine from './FitLine'
 import { useEffect, useRef, useState } from 'react'
 import { Heart, Share2, Share, X } from 'lucide-react'
-import { shareQuoteCard, isLiked, setLiked } from '../../lib/shareQuote'
+import { shareQuoteCard } from '../../lib/shareQuote'
+import { shortCount, toggleQuoteLike, useQuoteLike } from '../../lib/quoteLikes'
+import { useAuth } from '../../contexts/AuthContext'
 import { useFitCard } from '../../lib/fitText'
 import { loadPath, TYPES } from '../../lib/readingPath'
 import { fetchBookOfTheDay, refreshBookOfTheDay, displayViews } from '../../lib/bookOfTheDay'
@@ -225,81 +227,99 @@ export function WeeklyGoalCard({ week, compact = false }) {
 
 const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
 
-// Heart + share, as in the reference: red outline heart, blue share.
+// Heart (with the count everyone sees) + share.
 // round = the popup's big white circles in the order ✕ (onClose) · share · heart.
-// small = the compact pair used inside the home verse/quote carousel cards.
-export function QuoteActions({ id, text, by, cardRef, tone = 'light', round = false, onClose = null, small = false }) {
-  const [liked, setLikedState] = useState(() => isLiked(id))
+// small = the compact pair inside the home verse/quote carousel cards.
+// kind + label: share makes the wide seasonal picture (quoteShareImage.js).
+export function QuoteActions({ id, text, by, kind, label, cardRef, tone = 'light', round = false, onClose = null, small = false }) {
+  const { isAuthenticated } = useAuth()
+  const { count, liked } = useQuoteLike(id)
   const [pop, setPop] = useState(false)
   const [status, setStatus] = useState('')
 
-  const toggleLike = () => {
-    const next = !liked
-    setLikedState(next)
-    setLiked(id, next)
-    if (next) {
+  const toggleLike = async () => {
+    if (!liked) {
       setPop(true)
       setTimeout(() => setPop(false), 1100)
     }
+    await toggleQuoteLike(id, { signedIn: isAuthenticated })
   }
 
   const share = async () => {
-    setStatus('Preparing…')
-    const result = await shareQuoteCard(cardRef?.current, { text, by })
-    setStatus(result === 'downloaded' ? 'Image saved, caption copied ✓' : '')
+    setStatus('Making the picture…')
+    const result = await shareQuoteCard(cardRef?.current, { text, by, kind, label })
+    setStatus(result === 'downloaded' ? 'Picture saved, words copied ✓' : '')
     if (result === 'downloaded') setTimeout(() => setStatus(''), 2500)
   }
 
   const dark = tone === 'navy'
-  const base = round
-    ? 'w-14 h-14 rounded-full bg-white shadow-lg flex items-center justify-center rcf-press'
-    : `${small ? 'w-8 h-8' : 'w-10 h-10'} rounded-full flex items-center justify-center rcf-press transition-colors`
-  return (
-    <div data-html2canvas-ignore className="flex flex-col items-center">
-      <div className={`flex items-center ${small ? 'gap-1' : 'gap-8'}`}>
-        {round && onClose && (
-          <button type="button" onClick={onClose} aria-label="Close" className={base}>
-            <X size={28} strokeWidth={2.4} className="text-[#ef4444]" />
-          </button>
-        )}
-        {round && (
-          <button type="button" onClick={share} aria-label="Share" className={base}>
+  const heartTone = round ? 'text-[#22c55e]' : 'text-[#ef4444]'
+  const floaters = pop &&
+    [-18, 0, 16].map((hx, i) => (
+      <Heart
+        key={hx}
+        size={round ? 14 : 12}
+        className={`rcf-heart-float absolute left-1/2 top-1/2 -ml-[7px] -mt-[7px] pointer-events-none ${heartTone}`}
+        fill="currentColor"
+        style={{ '--hx': `${hx}px`, animationDelay: `${i * 80}ms` }}
+      />
+    ))
+
+  if (round) {
+    const circle = 'w-14 h-14 rounded-full bg-white shadow-lg flex items-center justify-center rcf-press'
+    return (
+      <div data-html2canvas-ignore className="flex flex-col items-center">
+        <div className="flex items-start gap-8">
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Close" className={circle}>
+              <X size={28} strokeWidth={2.4} className="text-[#ef4444]" />
+            </button>
+          )}
+          <button type="button" onClick={share} aria-label="Share as a picture" className={circle}>
             <Share size={24} strokeWidth={2.2} className="text-[#111]" />
           </button>
-        )}
+          <span className="flex flex-col items-center">
+            <button
+              type="button"
+              onClick={toggleLike}
+              aria-pressed={liked}
+              aria-label={`${liked ? 'Unlike' : 'Love this'}${count != null ? `, ${count} likes` : ''}`}
+              className={`${circle} relative ${liked ? 'ring-4 ring-[#22c55e]/25' : ''}`}
+            >
+              <Heart size={28} strokeWidth={2.2} className={`${heartTone} ${pop ? 'rcf-heart-beat' : ''}`} fill={liked ? 'currentColor' : 'none'} />
+              {floaters}
+            </button>
+            {count != null && <span className="mt-1.5 text-[12px] font-semibold tabular-nums text-white/85">{shortCount(count)}</span>}
+          </span>
+        </div>
+        {status && <p className="mt-2 text-[11px] text-white/70">{status}</p>}
+      </div>
+    )
+  }
+
+  // Small pill pair: [♥ 128] [share], quiet glass so it never fights the card.
+  const pill = `inline-flex items-center gap-1.5 ${small ? 'h-8 px-2.5' : 'h-10 px-3'} rounded-full rcf-press transition-colors backdrop-blur-sm ${
+    dark ? 'bg-white/10 hover:bg-white/15 text-white' : 'bg-black/[0.05] hover:bg-black/[0.09] text-[#1c1c1c]'
+  }`
+  return (
+    <div data-html2canvas-ignore className="flex flex-col items-end">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={toggleLike}
           aria-pressed={liked}
-          aria-label={liked ? 'Unlike' : 'Love this'}
-          className={`${base} relative ${round ? (liked ? 'ring-4 ring-[#22c55e]/25' : '') : dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          aria-label={`${liked ? 'Unlike' : 'Love this'}${count != null ? `, ${count} likes` : ''}`}
+          className={`${pill} relative`}
         >
-          {/* Outline until loved, then filled; a tap bounces it and floats little hearts up. */}
-          <Heart
-            size={round ? 28 : small ? 19 : 24}
-            strokeWidth={2.2}
-            className={`${round ? 'text-[#22c55e]' : 'text-[#ef4444]'} ${pop ? 'rcf-heart-beat' : ''}`}
-            fill={liked ? 'currentColor' : 'none'}
-          />
-          {pop &&
-            [-18, 0, 16].map((hx, i) => (
-              <Heart
-                key={hx}
-                size={round ? 14 : 12}
-                className={`rcf-heart-float absolute left-1/2 top-1/2 -ml-[7px] -mt-[7px] pointer-events-none ${round ? 'text-[#22c55e]' : 'text-[#ef4444]'}`}
-                fill="currentColor"
-                style={{ '--hx': `${hx}px`, animationDelay: `${i * 80}ms` }}
-              />
-            ))}
+          <Heart size={small ? 16 : 20} strokeWidth={2.2} className={`${heartTone} ${pop ? 'rcf-heart-beat' : ''}`} fill={liked ? 'currentColor' : 'none'} />
+          {count != null && <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-semibold tabular-nums`}>{shortCount(count)}</span>}
+          {floaters}
         </button>
-        {!round && (
-          <button type="button" onClick={share} aria-label="Share" className={`${base} ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-            <Share2 size={small ? 18 : 22} strokeWidth={2} className={dark ? 'text-[#8fb0ff]' : 'text-[#2563eb]'} />
-          </button>
-        )}
+        <button type="button" onClick={share} aria-label="Share as a picture" className={`${pill} ${small ? 'w-8 px-0 justify-center' : 'w-10 px-0 justify-center'}`}>
+          <Share2 size={small ? 15 : 19} strokeWidth={2.2} className={dark ? 'text-[#a9c1ff]' : 'text-[#2563eb]'} />
+        </button>
       </div>
       {status && <p className={`mt-1 text-[11px] ${dark ? 'text-white/70' : 'text-[#16235e]/60'}`}>{status}</p>}
-      {round && liked && <p className="mt-2 text-[11px] font-semibold text-white/80">💚 You loved this</p>}
     </div>
   )
 }
@@ -327,7 +347,7 @@ function QuoteCard({ tone, label, text, by, id, compact = false }) {
       </div>
       <p className={`${compact ? 'text-[10px]' : 'text-[11px] md:text-[12px]'} font-bold uppercase tracking-[0.12em] ${navy ? 'text-white' : 'text-[#16235e]'}`}>{by}</p>
       <div className={compact ? 'mt-0.5' : 'mt-2'}>
-        <QuoteActions id={id} text={text} by={by} cardRef={ref} tone={tone} />
+        <QuoteActions id={id} text={text} by={by} kind={navy ? 'verse' : 'tip'} label={label} cardRef={ref} tone={tone} />
       </div>
       <p data-share-footer className={`hidden mt-3 text-[11px] font-semibold ${navy ? 'text-white/75' : 'text-[#16235e]/70'}`}>
         Daily verses & study tips · rcf-mouau-library.vercel.app
@@ -505,7 +525,7 @@ function DailySlide({ slide, xmas, dark }) {
         </p>
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
           <FitLine min={7} className="flex-1 font-extrabold text-[15px] md:text-[16px]">{slide.by}</FitLine>
-          <QuoteActions small id={slide.id} text={slide.text} by={slide.by} cardRef={ref} tone={!verse && dark ? 'navy' : 'light'} />
+          <QuoteActions small id={slide.id} text={slide.text} by={slide.by} kind={verse ? 'verse' : 'tip'} label={slide.label} cardRef={ref} tone={!verse && dark ? 'navy' : 'light'} />
         </div>
       </div>
       {xmas && (

@@ -8,6 +8,7 @@ import BookGrid from '../components/resource/BookGrid'
 import HorizontalRail from '../components/resource/HorizontalRail'
 import CollectionCard from '../components/resource/CollectionCard'
 import PodcastsTeaser from '../components/podcasts/PodcastsTeaser'
+import ContinueListeningHome from '../components/podcasts/ContinueListeningHome'
 import AdvertBanner from '../components/ui/AdvertBanner'
 import UpdatesList from '../components/ui/UpdatesList'
 import { HomeContentSkeleton, HomeContentSkeletonDesktop } from '../components/ui/PageSkeletons'
@@ -424,6 +425,8 @@ function Home() {
             </div>
           </section>
         )}
+
+        {!loading && <ContinueListeningHome title={continueItem && continueLane === 'audio' ? 'Podcast in progress' : 'Continue Listening'} />}
 
         {!loading && <PodcastsTeaser />}
 
