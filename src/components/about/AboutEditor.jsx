@@ -203,7 +203,7 @@ function AboutEditor({ data, onChange }) {
                     aria-label={isMain ? 'This is the main photo' : `Make photo ${i + 1} the main photo`}
                     className={`${smallBtn} ${isMain ? 'border-orange-500 text-orange-500 !opacity-100' : ''}`}
                   >
-                    <span className="material-symbols-outlined text-[18px]">{isMain ? 'star' : 'star_outline'}</span>
+                    <span className="material-symbols-outlined text-[18px]" style={isMain ? { fontVariationSettings: "'FILL' 1" } : undefined}>star</span>
                   </button>
                   <button type="button" onClick={() => move(i, -1)} disabled={i === 0 || Boolean(busy)} aria-label={`Move photo ${i + 1} up`} className={smallBtn}>
                     <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
