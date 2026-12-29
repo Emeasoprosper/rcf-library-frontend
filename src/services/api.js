@@ -787,6 +787,8 @@ export const podcastsApi = {
   list: ({ category, q } = {}) => apiFetch(`/podcasts${qs({ category, q })}`),
   newEpisodes: ({ category, limit } = {}) => apiFetch(`/podcasts/episodes/new${qs({ category, limit })}`),
   continueListening: () => apiFetch('/podcasts/continue'),
+  categories: () => apiFetch('/podcasts/categories'),
+  search: (q, { signal } = {}) => apiFetch(`/podcasts/search${qs({ q })}`, { signal }),
   following: () => apiFetch('/podcasts/following'),
   show: (id, { offset, limit } = {}) => apiFetch(`/podcasts/shows/${id}${qs({ offset, limit })}`),
   follow: (id) => apiFetch(`/podcasts/shows/${id}/follow`, { method: 'POST' }),
@@ -803,6 +805,10 @@ export const podcastsApi = {
 
   admin: {
     search: (term) => apiFetch(`/podcasts/admin/search${qs({ term })}`),
+    categories: () => apiFetch('/podcasts/admin/categories'),
+    addCategory: (payload) => apiFetch('/podcasts/admin/categories', { method: 'POST', body: JSON.stringify(payload) }),
+    updateCategory: (id, payload) => apiFetch(`/podcasts/admin/categories/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    removeCategory: (id) => apiFetch(`/podcasts/admin/categories/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     spotify: (url) => apiFetch(`/podcasts/admin/spotify${qs({ url })}`),
     preview: (url) => apiFetch('/podcasts/admin/preview', { method: 'POST', body: JSON.stringify({ url }) }),
     shows: (status) => apiFetch(`/podcasts/admin/shows${qs({ status })}`),

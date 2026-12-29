@@ -82,6 +82,9 @@ const CONTINUE_LANE_CONFIG = {
 
 function ContinueCard({ item, kind, progressLabel, onClick }) {
   const [bgGradient, setBgGradient] = useState(null)
+  const [failedSrc, setFailedSrc] = useState(null)
+  const showImage = Boolean(item.thumbnail_url) && failedSrc !== item.thumbnail_url
+  const square = kind === 'audio'
 
   useEffect(() => {
     let cancelled = false
@@ -101,9 +104,14 @@ function ContinueCard({ item, kind, progressLabel, onClick }) {
       style={{ background: bgGradient || '#1A1412' }}
       onClick={onClick}
     >
-      <div className="absolute -top-4 left-4 w-16 h-24 rounded-lg shadow-xl border border-white/10 overflow-hidden flex-shrink-0">
-        {item.thumbnail_url ? (
-          <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" />
+      <div className={`absolute left-4 ${square ? '-top-3 w-[72px] h-[72px]' : '-top-4 w-16 h-24'} rounded-lg shadow-xl border border-white/10 overflow-hidden flex-shrink-0`}>
+        {showImage ? (
+          <img
+            src={item.thumbnail_url}
+            alt=""
+            className="w-full h-full object-cover"
+            onError={() => setFailedSrc(item.thumbnail_url)}
+          />
         ) : (
           <div className="relative w-full h-full bg-gradient-to-br from-blue-700 via-blue-600 to-blue-800 overflow-hidden">
             <svg className="w-full h-full opacity-30" viewBox="0 0 100 150" preserveAspectRatio="none">

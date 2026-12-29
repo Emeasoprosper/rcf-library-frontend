@@ -165,7 +165,8 @@ export function loadResource(resource, blob) {
 // then what the server remembers). The episode is the API's row; for an
 // admin's test play pass { preview: true, audioUrl } instead of a saved one.
 // queue: the list it was picked from, so "next" and Up next follow it.
-export function playEpisode(episode, show = {}, { preview = false, queue = null } = {}) {
+// startAt: play from this second instead (e.g. the moment a search matched).
+export function playEpisode(episode, show = {}, { preview = false, queue = null, startAt: from = null } = {}) {
   const src = preview ? episode.audioUrl : podcastsApi.episodeAudioUrl(episode)
   const id = preview ? `preview:${src}` : episode.id
   if (!src) return
@@ -180,6 +181,7 @@ export function playEpisode(episode, show = {}, { preview = false, queue = null 
       set({ track: { ...state.track, queue: list, index } })
       updateMetadata()
     }
+    if (Number.isFinite(from)) seek(from)
     if (audio.paused) play()
     return
   }
@@ -205,7 +207,7 @@ export function playEpisode(episode, show = {}, { preview = false, queue = null 
     },
   })
   const local = preview ? null : readPositions()[`podcast:${id}`]
-  const startAt = preview || episode.completed ? 0 : local ? local.t : Number(episode.position_seconds) || 0
+  const startAt = Number.isFinite(from) ? from : preview || episode.completed ? 0 : local ? local.t : Number(episode.position_seconds) || 0
   setSource(src, startAt)
   updateMetadata()
   play()

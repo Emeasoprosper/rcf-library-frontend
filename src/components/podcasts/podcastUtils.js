@@ -2,13 +2,49 @@
 // Small helpers shared by the podcast pages.
 import { useEffect, useState } from 'react'
 import { extractAccentColorMixedWithBlack } from '../../lib/extractAccentColor'
+import { podcastsApi } from '../../services/api'
 
+// The three we started with, shown until the server's list arrives. Admins
+// can add their own on Manage podcasts; usePodcastCategories() gives the
+// live list everywhere.
 export const PODCAST_CATEGORIES = [
   { id: 'academics', label: 'Academics', icon: 'school' },
   { id: 'tutorials', label: 'Tutorials', icon: 'lightbulb' },
   { id: 'sermons', label: 'Sermons', icon: 'church' },
 ]
-export const categoryLabel = (id) => PODCAST_CATEGORIES.find((c) => c.id === id)?.label || ''
+
+let categories = PODCAST_CATEGORIES
+let loadedAt = 0
+let loading = null
+const catListeners = new Set()
+
+export function refreshPodcastCategories() {
+  loading = podcastsApi
+    .categories()
+    .then((data) => {
+      if (Array.isArray(data?.items) && data.items.length) {
+        categories = data.items
+        loadedAt = Date.now()
+        catListeners.forEach((fn) => fn(categories))
+      }
+    })
+    .catch(() => {})
+    .finally(() => { loading = null })
+  return loading
+}
+
+export function usePodcastCategories() {
+  const [list, setList] = useState(categories)
+  useEffect(() => {
+    catListeners.add(setList)
+    if (!loading && Date.now() - loadedAt > 5 * 60 * 1000) refreshPodcastCategories()
+    return () => catListeners.delete(setList)
+  }, [])
+  return list
+}
+
+const prettySlug = (id) => String(id || '').split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+export const categoryLabel = (id) => categories.find((c) => c.id === id)?.label || prettySlug(id)
 
 export function initials(name = '') {
   const words = String(name).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean)

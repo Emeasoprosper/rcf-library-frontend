@@ -9,7 +9,7 @@ import TopAppBar from '../../components/layout/TopAppBar'
 import AdminNav from '../../components/layout/AdminNav'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import PodcastArtwork from '../../components/podcasts/PodcastArtwork'
-import { PODCAST_CATEGORIES, categoryLabel, formatDate, formatDuration } from '../../components/podcasts/podcastUtils'
+import { categoryLabel, formatDate, formatDuration, refreshPodcastCategories, usePodcastCategories } from '../../components/podcasts/podcastUtils'
 import { playEpisode } from '../../lib/audioPlayer'
 import { podcastsApi, resourcesApi } from '../../services/api'
 
@@ -18,17 +18,194 @@ const TABS = [
   { id: 'published', label: 'Published' },
   { id: 'hidden', label: 'Hidden' },
   { id: 'add', label: 'Add a show' },
+  { id: 'categories', label: 'Categories' },
 ]
 const input = 'w-full h-11 px-3 rounded-xl bg-surface-container-low border border-outline text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30'
 const btn = 'inline-flex items-center justify-center gap-1 h-9 px-3 rounded-lg font-label-md text-label-md disabled:opacity-50'
 const btnLine = `${btn} border border-outline text-on-surface hover:border-orange-500`
 
 function CategorySelect({ value, onChange, id }) {
+  const categories = usePodcastCategories()
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={input}>
       <option value="">Choose a category…</option>
-      {PODCAST_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+      {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
     </select>
+  )
+}
+
+// ---------- categories: add, rename, reorder, remove ----------
+function CategoryRow({ cat, first, last, icons, onDone, onError }) {
+  const [editing, setEditing] = useState(false)
+  const [label, setLabel] = useState(cat.label)
+  const [icon, setIcon] = useState(cat.icon)
+  const [busy, setBusy] = useState(false)
+
+  async function run(fn) {
+    setBusy(true)
+    onError('')
+    try {
+      await fn()
+      onDone()
+    } catch (err) {
+      onError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (editing) {
+    return (
+      <li className="py-3 border-b border-outline last:border-0 flex flex-col gap-2">
+        <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} className={input} aria-label="Category name" />
+        <IconPicker icons={icons} value={icon} onChange={setIcon} />
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={busy || !label.trim()}
+            onClick={() => run(async () => { await podcastsApi.admin.updateCategory(cat.id, { label, icon }); setEditing(false) })}
+            className={`${btn} bg-orange-500 text-white`}
+          >
+            Save
+          </button>
+          <button type="button" onClick={() => { setEditing(false); setLabel(cat.label); setIcon(cat.icon) }} className={btnLine}>Cancel</button>
+        </div>
+      </li>
+    )
+  }
+
+  const move = (dir) => run(() => podcastsApi.admin.updateCategory(cat.id, { move: dir }))
+  return (
+    <li className="py-3 border-b border-outline last:border-0 flex items-center gap-3">
+      <span className="material-symbols-outlined text-on-surface-variant text-[22px]" aria-hidden="true">{cat.icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="font-body-md text-body-md text-on-surface truncate">{cat.label}</p>
+        <p className="font-label-sm text-label-sm text-on-surface-variant">{cat.shows ? `${cat.shows} show${cat.shows === 1 ? '' : 's'}` : 'No shows yet'}</p>
+      </div>
+      <button type="button" aria-label={`Move ${cat.label} up`} disabled={busy || first} onClick={() => move('up')} className="w-8 h-8 rounded-lg hover:bg-surface-container-high disabled:opacity-30 flex items-center justify-center">
+        <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+      </button>
+      <button type="button" aria-label={`Move ${cat.label} down`} disabled={busy || last} onClick={() => move('down')} className="w-8 h-8 rounded-lg hover:bg-surface-container-high disabled:opacity-30 flex items-center justify-center">
+        <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+      </button>
+      <button type="button" onClick={() => setEditing(true)} className="font-label-md text-label-md text-on-surface-variant hover:text-on-surface px-1">Rename</button>
+      <button
+        type="button"
+        disabled={busy}
+        title={cat.shows ? 'Move its shows to another category first' : undefined}
+        onClick={() => run(() => podcastsApi.admin.removeCategory(cat.id))}
+        className="font-label-md text-label-md text-on-surface-variant hover:text-error px-1 disabled:opacity-50"
+      >
+        Remove
+      </button>
+    </li>
+  )
+}
+
+function IconPicker({ icons, value, onChange }) {
+  return (
+    <div role="radiogroup" aria-label="Icon" className="flex flex-wrap gap-1.5">
+      {icons.map((name) => (
+        <button
+          key={name}
+          type="button"
+          role="radio"
+          aria-checked={value === name}
+          aria-label={name.replace(/_/g, ' ')}
+          onClick={() => onChange(name)}
+          className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
+            value === name ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400' : 'border-outline text-on-surface-variant hover:bg-surface-container-high'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[20px]">{name}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function CategoriesManager() {
+  const [data, setData] = useState({ items: [], icons: [], editable: true, loaded: false })
+  const [reload, setReload] = useState(0)
+  const [label, setLabel] = useState('')
+  const [icon, setIcon] = useState('podcasts')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let off = false
+    podcastsApi.admin
+      .categories()
+      .then((d) => { if (!off) setData({ items: d.items || [], icons: d.icons || [], editable: d.editable !== false, loaded: true }) })
+      .catch((err) => { if (!off) { setError(err.message); setData((x) => ({ ...x, loaded: true })) } })
+    return () => { off = true }
+  }, [reload])
+
+  const done = () => {
+    setReload((n) => n + 1)
+    refreshPodcastCategories()
+  }
+
+  async function add(e) {
+    e.preventDefault()
+    if (!label.trim()) return
+    setBusy(true)
+    setError('')
+    try {
+      await podcastsApi.admin.addCategory({ label, icon })
+      setLabel('')
+      setIcon('podcasts')
+      done()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-stack-md">
+      {!data.editable && (
+        <p className="font-label-md text-label-md text-amber-600 dark:text-amber-400">
+          Run sql/2026-12-30_podcast_categories.sql in Supabase to add your own categories.
+        </p>
+      )}
+      <form onSubmit={add} className="p-4 rounded-2xl bg-surface-container border border-outline flex flex-col gap-3">
+        <h2 className="font-body-md text-body-md font-semibold text-on-surface">New category</h2>
+        <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} placeholder="e.g. Health, Leadership, Music" className={input} aria-label="New category name" disabled={!data.editable} />
+        {data.icons.length > 0 && <IconPicker icons={data.icons} value={icon} onChange={setIcon} />}
+        <div>
+          <button type="submit" disabled={busy || !label.trim() || !data.editable} className={`${btn} bg-orange-500 text-white`}>
+            {busy ? 'Adding…' : 'Add category'}
+          </button>
+        </div>
+      </form>
+
+      {error && <p role="alert" className="font-label-md text-label-md text-error">{error}</p>}
+
+      <section className="rounded-2xl bg-surface-container border border-outline px-4">
+        {!data.loaded ? (
+          <p className="py-6 text-center font-label-md text-label-md text-on-surface-variant" role="status">Loading…</p>
+        ) : (
+          <ul>
+            {data.items.map((c, i) => (
+              <CategoryRow
+                key={`${c.id}|${c.label}|${c.icon}`}
+                cat={c}
+                first={i === 0}
+                last={i === data.items.length - 1}
+                icons={data.icons}
+                onDone={done}
+                onError={setError}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+      <p className="font-label-sm text-label-sm text-on-surface-variant">
+        Listeners only see a category once it has a published show in it.
+      </p>
+    </div>
   )
 }
 
@@ -712,7 +889,7 @@ function AdminPodcasts() {
   const [toDelete, setToDelete] = useState(null)
 
   useEffect(() => {
-    if (tab === 'add') return undefined
+    if (tab === 'add' || tab === 'categories') return undefined
     let off = false
     podcastsApi.admin
       .shows(tab)
@@ -720,7 +897,7 @@ function AdminPodcasts() {
       .catch((err) => { if (!off) setRes({ key, items: [], error: err.message, ready: true }) })
     return () => { off = true }
   }, [tab, key])
-  const loading = tab !== 'add' && res.key !== key
+  const loading = tab !== 'add' && tab !== 'categories' && res.key !== key
   const refresh = () => setReload((n) => n + 1)
 
   async function importStarter() {
@@ -785,7 +962,9 @@ function AdminPodcasts() {
           ))}
         </div>
 
-        {tab === 'add' ? (
+        {tab === 'categories' ? (
+          <CategoriesManager />
+        ) : tab === 'add' ? (
           <AddShow onSaved={(status) => { setTab(status === 'published' ? 'published' : 'pending'); refresh() }} />
         ) : (
           <section className="rounded-2xl bg-surface-container border border-outline px-4">

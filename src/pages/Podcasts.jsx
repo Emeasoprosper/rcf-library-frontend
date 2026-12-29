@@ -8,7 +8,7 @@ import BottomNav from '../components/layout/BottomNav'
 import ShowCard, { Waveform } from '../components/podcasts/ShowCard'
 import EpisodeRow from '../components/podcasts/EpisodeRow'
 import PodcastArtwork from '../components/podcasts/PodcastArtwork'
-import { PODCAST_CATEGORIES, forgetRecentShows, formatDuration, recentShows, subscribeRecentShows, useArtworkColor } from '../components/podcasts/podcastUtils'
+import { forgetRecentShows, usePodcastCategories, formatDuration, recentShows, subscribeRecentShows, useArtworkColor } from '../components/podcasts/podcastUtils'
 import { useAuth } from '../contexts/AuthContext'
 import { playEpisode, togglePlay, useAudioPlayer } from '../lib/audioPlayer'
 import { podcastsApi } from '../services/api'
@@ -163,7 +163,8 @@ function Podcasts() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
   const [params, setParams] = useSearchParams()
-  const category = PODCAST_CATEGORIES.some((c) => c.id === params.get('c')) ? params.get('c') : ''
+  const categories = usePodcastCategories()
+  const category = categories.some((c) => c.id === params.get('c')) ? params.get('c') : ''
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('')
   const [retry, setRetry] = useState(0)
@@ -225,7 +226,7 @@ function Podcasts() {
             />
           </label>
           <div role="tablist" aria-label="Podcast categories" className="flex gap-2 overflow-x-auto no-scrollbar">
-            {[{ id: '', label: 'All', icon: 'apps' }, ...PODCAST_CATEGORIES].map((c) => (
+            {[{ id: '', label: 'All', icon: 'apps' }, ...categories.filter((c) => c.count === undefined || c.count > 0 || c.id === category)].map((c) => (
               <button
                 key={c.id || 'all'}
                 type="button"

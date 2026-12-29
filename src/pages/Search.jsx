@@ -9,6 +9,7 @@ import { openAudiobook } from '../lib/audioPlayer'
 import { getMediaKind, MEDIA_KIND_STYLE } from '../lib/mediaKind'
 import { useAuth } from '../contexts/AuthContext'
 import { GettingStarted, BrowseTile, BROWSE_COLORS } from '../components/search/SearchDiscover'
+import PodcastResults from '../components/search/PodcastResults'
 
 // Canonical resource URL — see AppRoutes.jsx (<Route path="/library/:id" />)
 const resourceDetailPath = (id) => `/library/${id}`
@@ -299,6 +300,8 @@ function ExternalBookCard({ item, state, onGet, onListen }) {
 function Search() {
   const navigate = useNavigate()
   const { isAuthenticated, loading: authLoading } = useAuth()
+  // The search a podcast match was found for, so "No results" isn't shown above podcast matches.
+  const [podcastHits, setPodcastHits] = useState({ q: null })
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState(() => searchParams.get('q') || '')
   const [recents, setRecents] = useState([])
@@ -596,7 +599,7 @@ function Search() {
               <p className="font-label-md text-label-md text-red-400 mb-stack-sm">{searchError}</p>
             )}
 
-            {!searching && !searchError && hasSearched && results.length === 0 && (
+            {!searching && !searchError && hasSearched && results.length === 0 && podcastHits.q !== query.trim() && (
               <div className="mb-stack-sm p-stack-md rounded-xl bg-surface-container border border-outline flex flex-col items-center text-center">
                 <img src="/searchNotFound.png" alt="" className="w-36 h-36 object-contain mb-stack-md" />
                 <p className="font-label-md text-label-md text-on-surface-variant mb-stack-sm">
@@ -719,6 +722,12 @@ function Search() {
                 )
               })}
             </div>
+
+            {isAuthenticated && (
+              <div className={results.length ? 'mt-stack-lg' : ''}>
+                <PodcastResults query={query} onFound={setPodcastHits} />
+              </div>
+            )}
           </section>
         )}
 
