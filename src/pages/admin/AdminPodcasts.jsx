@@ -134,6 +134,114 @@ function PreviewCard({ preview, itunesId, onSaved }) {
   )
 }
 
+const SPOTIFY_LINK = /open\.spotify\.com\/|^spotify:/i
+
+const VERDICT = {
+  found: {
+    tone: 'border-emerald-500/40 bg-emerald-500/10',
+    icon: 'check_circle',
+    iconTone: 'text-emerald-500',
+    title: 'You can add this one',
+    text: 'The same show is on Apple Podcasts with a public feed. Preview it, then save.',
+  },
+  maybe: {
+    tone: 'border-amber-500/40 bg-amber-500/10',
+    icon: 'help',
+    iconTone: 'text-amber-500',
+    title: 'Not sure it’s the same show',
+    text: 'These have a similar name or host. Check the picture and the host before you add one.',
+  },
+  spotify_only: {
+    tone: 'border-error/40 bg-error/10',
+    icon: 'block',
+    iconTone: 'text-error',
+    title: 'You can’t add this one',
+    text: 'It’s only on Spotify. Spotify keeps its shows to itself, so we can’t play it here. Try searching for the speaker by name below, or ask them for their RSS link.',
+  },
+}
+
+function SpotifyFinder({ onPreview, busy }) {
+  const [link, setLink] = useState('')
+  const [result, setResult] = useState(null)
+  const [state, setState] = useState({ busy: false, error: '' })
+
+  async function check(e) {
+    e.preventDefault()
+    if (!link.trim()) return
+    setState({ busy: true, error: '' })
+    setResult(null)
+    try {
+      setResult(await podcastsApi.admin.spotify(link.trim()))
+      setState({ busy: false, error: '' })
+    } catch (err) {
+      setState({ busy: false, error: err.message })
+    }
+  }
+
+  const v = result && VERDICT[result.verdict]
+  return (
+    <section className="p-4 rounded-2xl bg-surface-container border border-outline flex flex-col gap-3">
+      <div>
+        <h2 className="font-body-md text-body-md font-semibold text-on-surface">Got a Spotify link?</h2>
+        <p className="font-label-sm text-label-sm text-on-surface-variant">
+          Paste it and we’ll check if the show can be added. Most can, a few are Spotify-only.
+        </p>
+      </div>
+      <form onSubmit={check} className="flex gap-2">
+        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://open.spotify.com/show/…" className={input} aria-label="Spotify show link" />
+        <button type="submit" disabled={state.busy} className={`${btn} h-11 bg-[#1DB954] hover:bg-[#1aa34a] text-white px-4 flex-none`}>
+          {state.busy ? 'Checking…' : 'Check'}
+        </button>
+      </form>
+      {state.error && <p role="alert" className="font-label-md text-label-md text-error">{state.error}</p>}
+
+      {result && (
+        <div className={`p-3 rounded-xl border ${v.tone}`}>
+          <div className="flex items-center gap-3">
+            <PodcastArtwork src={result.spotify.artworkUrl} title={result.spotify.title} className="w-14 h-14 flex-none" rounded="rounded-xl" textClass="text-sm" />
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-on-surface truncate">{result.spotify.title}</p>
+              {result.spotify.host && <p className="font-label-sm text-label-sm text-on-surface-variant truncate">{result.spotify.host} · on Spotify</p>}
+            </div>
+          </div>
+          <div className="mt-3 flex items-start gap-2">
+            <span className={`material-symbols-outlined text-[20px] ${v.iconTone}`}>{v.icon}</span>
+            <div>
+              <p className="font-label-md text-label-md font-semibold text-on-surface">{v.title}</p>
+              <p className="font-label-sm text-label-sm text-on-surface-variant">{v.text}</p>
+            </div>
+          </div>
+          {result.items.length > 0 && (
+            <ul className="mt-3 flex flex-col divide-y divide-outline/60">
+              {result.items.map((r) => (
+                <li key={r.itunesId} className="py-2.5 flex items-center gap-3">
+                  <PodcastArtwork src={r.artworkUrl} title={r.title} className="w-11 h-11 flex-none" rounded="rounded-lg" textClass="text-xs" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold text-on-surface truncate">
+                      {r.title}
+                      {r.match === 'same' && <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-wide text-emerald-500">Same show</span>}
+                    </p>
+                    <p className="font-label-sm text-label-sm text-on-surface-variant truncate">
+                      {[r.owner, r.episodeCount ? `${r.episodeCount} episodes` : '', r.latestEpisodeAt ? `latest ${formatDate(r.latestEpisodeAt)}` : ''].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  {r.alreadyAdded ? (
+                    <span className="flex-none font-label-sm text-label-sm text-on-surface-variant">Already added</span>
+                  ) : (
+                    <button type="button" onClick={() => onPreview(r.feedUrl, r.itunesId)} disabled={Boolean(busy)} className={`${btnLine} flex-none`}>
+                      {busy === `preview:${r.feedUrl}` ? 'Testing…' : 'Preview'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function AddShow({ onSaved }) {
   const [term, setTerm] = useState('')
   const [results, setResults] = useState(null)
@@ -148,6 +256,7 @@ function AddShow({ onSaved }) {
   async function search(e) {
     e.preventDefault()
     if (term.trim().length < 2) return
+    if (SPOTIFY_LINK.test(term)) { setError('That’s a Spotify link. Paste it in the “Got a Spotify link?” box at the top.'); return }
     setBusy('search')
     setError('')
     try {
@@ -195,8 +304,10 @@ function AddShow({ onSaved }) {
     <div className="flex flex-col gap-stack-md">
       {error && <p role="alert" className="p-3 rounded-xl bg-error/10 border border-error/30 font-label-md text-label-md text-error">{error}</p>}
 
+      <SpotifyFinder onPreview={runPreview} busy={busy} />
+
       <section className="p-4 rounded-2xl bg-surface-container border border-outline flex flex-col gap-3">
-        <h2 className="font-body-md text-body-md font-semibold text-on-surface">Find a podcast (Apple iTunes, free)</h2>
+        <h2 className="font-body-md text-body-md font-semibold text-on-surface">Search by name</h2>
         <form onSubmit={search} className="flex gap-2">
           <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. Mensa Otabil, study skills" className={input} aria-label="Search term" />
           <button type="submit" disabled={busy === 'search'} className={`${btn} h-11 bg-orange-500 text-white px-4`}>
@@ -230,8 +341,15 @@ function AddShow({ onSaved }) {
 
       <section className="p-4 rounded-2xl bg-surface-container border border-outline flex flex-col gap-3">
         <h2 className="font-body-md text-body-md font-semibold text-on-surface">Or paste an RSS link</h2>
-        <form onSubmit={(e) => { e.preventDefault(); if (url.trim()) runPreview(url.trim()) }} className="flex gap-2">
-          <input value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="https://…/feed.xml" className={input} aria-label="RSS link" />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (SPOTIFY_LINK.test(url)) setError('That’s a Spotify link, not an RSS feed. Paste it in the “Got a Spotify link?” box at the top.')
+            else if (url.trim()) runPreview(url.trim())
+          }}
+          className="flex gap-2"
+        >
+          <input value={url} onChange={(e) => setUrl(e.target.value)} type="text" inputMode="url" placeholder="https://…/feed.xml" className={input} aria-label="RSS link" />
           <button type="submit" disabled={Boolean(busy)} className={`${btn} h-11 bg-orange-500 text-white px-4`}>
             {busy === `preview:${url.trim()}` ? 'Testing…' : 'Preview'}
           </button>

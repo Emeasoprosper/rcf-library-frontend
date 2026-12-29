@@ -796,6 +796,7 @@ export const podcastsApi = {
 
   admin: {
     search: (term) => apiFetch(`/podcasts/admin/search${qs({ term })}`),
+    spotify: (url) => apiFetch(`/podcasts/admin/spotify${qs({ url })}`),
     preview: (url) => apiFetch('/podcasts/admin/preview', { method: 'POST', body: JSON.stringify({ url }) }),
     shows: (status) => apiFetch(`/podcasts/admin/shows${qs({ status })}`),
     create: (payload) => apiFetch('/podcasts/admin/shows', { method: 'POST', body: JSON.stringify(payload) }),

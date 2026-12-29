@@ -5,6 +5,9 @@
 // the super admin can change them; the server checks too).
 import { useCallback, useEffect, useState } from 'react'
 import { studyApi } from '../../services/api'
+import AiLearningPanel from './AiLearningPanel'
+
+const REFRESH_MS = 10 * 1000
 
 const TABS = [
   { key: 'pending', label: 'Pending' },
@@ -123,7 +126,7 @@ function FileList() {
                 {f.method ? ` • read by ${f.method === 'ai' ? 'AI' : 'code'}` : ''}
                 {f.attempts ? ` • ${f.attempts} tries` : ''}
               </p>
-              {f.error && <p className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">{f.error}</p>}
+              {(f.reason || f.error) && <p className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">{f.reason ? `Why: ${f.reason}` : f.error}</p>}
               {f.next_try_at && f.label === 'pending' && (
                 <p className="font-label-sm text-label-sm text-on-surface-variant">
                   Next try: {new Date(f.next_try_at).toLocaleString()}
@@ -170,7 +173,10 @@ function AiReadingCard({ canEdit }) {
         })
         .catch((err) => alive && setError(err.message || 'Could not load AI reading.'))
     load()
-    const timer = setInterval(load, 60 * 1000)
+    // Live while the page is on screen; no calls from a hidden tab.
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') load()
+    }, REFRESH_MS)
     return () => {
       alive = false
       clearInterval(timer)
@@ -221,21 +227,20 @@ function AiReadingCard({ canEdit }) {
 
       {data?.ready && (
         <>
-          {data.pausedUntil && (
-            <p className="mt-3 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 font-label-sm text-label-sm text-amber-300">
-              The AI is paused because the free Gemini limit was reached. It carries on by itself after{' '}
-              {new Date(data.pausedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.
-            </p>
+          {data.learning ? (
+            <AiLearningPanel data={data} />
+          ) : (
+            // Older server without the live panel data.
+            <div className="grid grid-cols-3 md:grid-cols-7 gap-2 mt-3">
+              <Stat label="Done" value={data.ready} tone="text-emerald-400" />
+              <Stat label="Not read yet" value={data.notReadYet} />
+              <Stat label="Pending (AI)" value={data.queued} tone="text-amber-400" />
+              <Stat label="Reading" value={data.reading} tone="text-amber-400" />
+              <Stat label="Needs review" value={data.needsReview ?? 0} tone="text-orange-400" />
+              <Stat label="Failed" value={data.failed} tone="text-error" />
+              <Stat label="AI reading today" value={`${data.aiUsedToday}/${data.dailyLimit}`} />
+            </div>
           )}
-          <div className="grid grid-cols-3 md:grid-cols-7 gap-2 mt-3">
-            <Stat label="Done" value={data.ready} tone="text-emerald-400" />
-            <Stat label="Not read yet" value={data.notReadYet} />
-            <Stat label="Pending (AI)" value={data.queued} tone="text-amber-400" />
-            <Stat label="Reading" value={data.reading} tone="text-amber-400" />
-            <Stat label="Needs review" value={data.needsReview ?? 0} tone="text-orange-400" />
-            <Stat label="Failed" value={data.failed} tone="text-error" />
-            <Stat label="AI reading today" value={`${data.aiUsedToday}/${data.dailyLimit}`} />
-          </div>
 
           {data.bank ? (
             <div className="grid grid-cols-3 md:grid-cols-4 gap-2 mt-2">

@@ -117,10 +117,10 @@ function PodcastShow() {
     try {
       if (kind === 'refresh') {
         const r = await podcastsApi.admin.refresh(id)
-        setAdminMsg(`Feed read again${r.changed ? '' : ' (no changes)'}: ${r.episode_count} playable episodes.`)
+        setAdminMsg(r.changed ? `Updated. ${r.episode_count} episodes now.` : `No new episodes. Still ${r.episode_count}.`)
       } else {
         await podcastsApi.admin.update(id, { status: kind })
-        setAdminMsg(kind === 'published' ? 'Published. Everyone can see it now.' : kind === 'hidden' ? 'Hidden from students.' : 'Moved back to pending.')
+        setAdminMsg(kind === 'published' ? 'Done, students can see it now.' : kind === 'hidden' ? 'Hidden. Students won’t see it.' : 'Moved back to waiting.')
       }
       setReload((n) => n + 1)
     } catch (err) {
@@ -209,29 +209,64 @@ function PodcastShow() {
 
           <div className="-mt-6 px-margin-mobile md:max-w-5xl md:mx-auto flex flex-col gap-stack-md">
             {isAdmin && (
-              <section className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col gap-2" aria-label="Admin">
-                {show.admin_note && <p className="font-label-md text-label-md text-on-surface">{show.admin_note}</p>}
-                {show.refresh_error && <p className="font-label-sm text-label-sm text-error">Last refresh failed: {show.refresh_error}</p>}
-                {show.rss_url && <p className="font-label-sm text-label-sm text-on-surface-variant break-all">Feed: {show.rss_url}</p>}
-                <div className="flex flex-wrap gap-2">
-                  {show.status !== 'published' && (
-                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('published')} className="h-9 px-3 rounded-lg bg-emerald-600 text-white font-label-md text-label-md disabled:opacity-50">
-                      {busy === 'published' ? 'Publishing…' : 'Approve and publish'}
-                    </button>
-                  )}
-                  {show.status !== 'hidden' && (
-                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('hidden')} className="h-9 px-3 rounded-lg border border-outline font-label-md text-label-md disabled:opacity-50">
-                      Hide
-                    </button>
-                  )}
-                  {show.source_type === 'rss' && (
-                    <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('refresh')} className="h-9 px-3 rounded-lg border border-outline font-label-md text-label-md disabled:opacity-50">
-                      {busy === 'refresh' ? 'Reading feed…' : 'Refresh now'}
-                    </button>
-                  )}
-                  <Link to="/admin/podcasts" className="h-9 px-3 inline-flex items-center rounded-lg border border-outline font-label-md text-label-md">Manage podcasts</Link>
+              <section className="relative z-10 rounded-2xl bg-surface-container border border-outline shadow-[0_8px_30px_rgba(0,0,0,0.25)] overflow-hidden" aria-label="Admin">
+                <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-outline">
+                  <p className="inline-flex items-center gap-2 font-label-md text-label-md font-semibold text-on-surface">
+                    <span className="material-symbols-outlined text-[18px] text-orange-500">shield_person</span>
+                    Admin
+                  </p>
+                  <span className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-semibold ${
+                    show.status === 'published' ? 'bg-emerald-500/15 text-emerald-500' : show.status === 'hidden' ? 'bg-on-surface/10 text-on-surface-variant' : 'bg-amber-500/15 text-amber-500'
+                  }`}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                    {show.status === 'published' ? 'Live for students' : show.status === 'hidden' ? 'Hidden' : 'Waiting for approval'}
+                  </span>
                 </div>
-                {adminMsg && <p role="status" className="font-label-sm text-label-sm text-on-surface">{adminMsg}</p>}
+
+                <div className="px-4 py-3 flex flex-col gap-3">
+                  {show.admin_note && (
+                    <p className="text-[14px] leading-relaxed text-on-surface">{show.admin_note}</p>
+                  )}
+                  {show.refresh_error && (
+                    <p className="flex items-start gap-1.5 text-[13px] text-error">
+                      <span className="material-symbols-outlined text-[16px] mt-px">error</span>
+                      Couldn’t update the episodes last time: {show.refresh_error}
+                    </p>
+                  )}
+                  {show.rss_url && (
+                    <a href={show.rss_url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 h-9 px-3 rounded-lg bg-surface-container-low border border-outline text-[12px] text-on-surface-variant hover:text-on-surface min-w-0">
+                      <span className="material-symbols-outlined text-[16px] flex-none">link</span>
+                      <span className="truncate font-mono">{show.rss_url.replace(/^https?:\/\//, '')}</span>
+                      <span className="material-symbols-outlined text-[16px] flex-none ml-auto opacity-60 group-hover:opacity-100">open_in_new</span>
+                    </a>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {show.status !== 'published' && (
+                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('published')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[14px] font-semibold disabled:opacity-50">
+                        <span className="material-symbols-outlined text-[18px]">check</span>
+                        {busy === 'published' ? 'Publishing…' : 'Publish'}
+                      </button>
+                    )}
+                    {show.source_type === 'rss' && (
+                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('refresh')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-on-surface/10 hover:bg-on-surface/15 text-on-surface text-[14px] font-semibold disabled:opacity-50">
+                        <span className={`material-symbols-outlined text-[18px] ${busy === 'refresh' ? 'animate-spin' : ''}`}>refresh</span>
+                        {busy === 'refresh' ? 'Checking…' : 'Check for new episodes'}
+                      </button>
+                    )}
+                    {show.status !== 'hidden' && (
+                      <button type="button" disabled={Boolean(busy)} onClick={() => adminAction('hidden')} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-error/40 text-error hover:bg-error/10 text-[14px] font-semibold disabled:opacity-50">
+                        <span className="material-symbols-outlined text-[18px]">visibility_off</span>
+                        Hide
+                      </button>
+                    )}
+                    <Link to="/admin/podcasts" className="inline-flex items-center gap-1 h-10 px-3 ml-auto text-[14px] font-semibold text-orange-500 hover:text-orange-600">
+                      All podcasts
+                      <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </Link>
+                  </div>
+                  {adminMsg && <p role="status" className="text-[13px] text-on-surface-variant">{adminMsg}</p>}
+                </div>
               </section>
             )}
 
