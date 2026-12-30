@@ -76,14 +76,14 @@ function InstallSidebarCard() {
     >
       <span className="min-w-0 flex flex-col items-start">
         <span className="font-display text-[21px] leading-[1.1] font-extrabold tracking-tight">Use RCF Library offline</span>
-        <span className="get-app__cta mt-3 inline-flex items-center gap-1 h-9 rounded-full pl-4 pr-2.5 text-[13px]">
+        <span className="get-app__cta mt-3 inline-flex items-center gap-1 h-9 whitespace-nowrap rounded-full pl-4 pr-2.5 text-[13px]">
           {label}
           <span className="material-symbols-outlined text-[18px]">
             {android && (status === 'current' || status === 'unknown') ? 'open_in_new' : 'chevron_right'}
           </span>
         </span>
       </span>
-      <img src="/installApp.png" alt="" className="get-app__art w-[112px] h-[112px] flex-none object-contain -mr-2 -mb-1" />
+      <img src="/installApp.png" alt="" className="get-app__art w-[96px] h-[96px] min-w-0 shrink object-contain -mr-2 -mb-1" />
     </button>
   )
 }
