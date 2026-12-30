@@ -16,10 +16,13 @@ import { usePresence } from '../../contexts/PresenceContext'
 import ThemeToggle from '../ui/ThemeToggle'
 import ChristmasBell from '../christmas/ChristmasBell'
 import ChristmasLights from '../christmas/ChristmasLights'
-import { isChristmasSeason } from '../../lib/season'
+import NewYearRing from '../newyear/NewYearRing'
+import NewYearBell from '../newyear/NewYearBell'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 function DesktopHeader() {
   const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
   const navigate = useNavigate()
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
@@ -49,7 +52,7 @@ function DesktopHeader() {
   }
 
   return (
-    <header style={{ left: 'var(--hd-left)' }} className="hidden md:flex fixed top-0 right-0 h-[72px] z-40 min-w-0 items-center gap-6 px-6 bg-surface border-b border-outline transition-[left] duration-300 ease-in-out">
+    <header style={{ left: 'var(--hd-left)' }} className="app-header hidden md:flex fixed top-0 right-0 h-[72px] z-40 min-w-0 items-center gap-6 px-6 bg-surface border-b border-outline transition-[left] duration-300 ease-in-out">
       <style>{`
         @keyframes dnavHome { 0% { transform: translateY(0); } 30% { transform: translateY(-7px) scale(1.12); } 60% { transform: translateY(1px); } 100% { transform: translateY(0); } }
         @keyframes dnavSearch { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.28) rotate(-18deg); } 70% { transform: scale(0.95) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
@@ -101,18 +104,19 @@ function DesktopHeader() {
         <button
           data-tour="tour-notifications-desktop"
           onClick={() => { setBadgeCount(0); openModal() }}
-          className={`relative rounded-full hover:bg-surface-container-high transition-colors ${xmas ? 'p-1' : 'p-2'}`}
+          className={`relative rounded-full hover:bg-surface-container-high transition-colors ${xmas || newYear ? 'p-1' : 'p-2'}`}
           aria-label="Notifications"
         >
-          {xmas ? <ChristmasBell size={32} /> : <span className="material-symbols-outlined text-on-surface">notifications</span>}
+          {xmas ? <ChristmasBell size={32} /> : newYear ? <NewYearBell size={32} /> : <span className="material-symbols-outlined text-on-surface">notifications</span>}
           {badgeCount > 0 && (
-            <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
+            <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : newYear ? 'bg-[#2f55ff]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
               {badgeCount > 9 ? '9+' : badgeCount}
             </span>
           )}
         </button>
-        <span className={`relative flex-none ${xmas ? 'ml-1' : ''}`}>
+        <span className={`relative flex-none ${xmas || newYear ? 'ml-1' : ''}`}>
           {xmas && <ChristmasLights size={36} />}
+          {newYear && <NewYearRing />}
           <button
             onClick={() => navigate('/profile')}
             className="relative block w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden"

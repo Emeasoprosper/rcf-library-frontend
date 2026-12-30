@@ -73,7 +73,7 @@ function LeftSidebarNav() {
         backgroundImage:
           'radial-gradient(ellipse 130% 42% at 0% 100%, rgba(110, 80, 190, 0.22), transparent 70%), radial-gradient(ellipse 110% 28% at 100% 0%, rgba(59, 130, 246, 0.08), transparent 70%)',
       }}
-      className="hidden md:block fixed left-0 z-30 bg-surface border-r border-outline overflow-hidden transition-[width,top,height] duration-300 ease-in-out"
+      className="app-cell app-cell--left hidden md:block fixed left-0 z-30 bg-surface border-r border-outline overflow-hidden transition-[width,top,height] duration-300 ease-in-out"
     >
       <div
         className={`absolute inset-y-0 left-0 w-80 flex flex-col overflow-y-auto py-6 transition-opacity duration-200 ${

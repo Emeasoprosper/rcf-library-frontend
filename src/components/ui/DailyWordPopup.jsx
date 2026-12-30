@@ -10,7 +10,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { QuoteActions } from './Engagement'
 import { verseOfTheDay, tipOfTheDay } from '../../lib/dailyInspiration'
 import { useFitCard } from '../../lib/fitText'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 const SEEN_KEY = 'rcf_daily_word_seen'
 const SWIPE_AWAY = 90
@@ -33,7 +33,7 @@ function SeasonalDeckCard({ cardRef, kind, label, text, by, drag, leaving }) {
     >
       <span className="xs-ribbon" style={{ left: 18, top: 18, fontSize: 12, padding: '6px 14px' }}>{label}</span>
       <img
-        src={verse ? '/christmas/tree.webp' : '/christmas/snowman.webp'}
+        src={isNewYearSeason() ? (verse ? '/newyear/sun.webp' : '/newyear/book.webp') : (verse ? '/christmas/tree.webp' : '/christmas/snowman.webp')}
         alt=""
         draggable="false"
         className="xs-deco pointer-events-none absolute right-2 bottom-0 h-[62%] w-[38%] object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]"
@@ -120,7 +120,7 @@ function DailyWordPopup() {
   const day = lagosDay()
   const verse = verseOfTheDay()
   const tip = tipOfTheDay()
-  const xmas = isChristmasSeason()
+  const xmas = isChristmasSeason() || isNewYearSeason() // both seasons use the picture cards
   const cards = [
     { id: `${day}-verse`, kind: 'verse', label: 'Verse of the day', text: verse.text, by: verse.ref },
     { id: `${day}-tip`, kind: 'tip', label: xmas ? 'Quote of the day' : 'Study tip of the day', text: tip.text, by: 'RCF Library' },

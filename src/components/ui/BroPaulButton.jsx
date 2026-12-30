@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { communityApi } from '../../services/api'
 import SantaHat from '../christmas/SantaHat'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 import { useAudioPlayer } from '../../lib/audioPlayer'
 
 const SIZE = 60
@@ -29,6 +29,10 @@ const XMAS_LINES = [
   'Merry Christmas! 🎄 Chat with Bro Paul',
   'Ho ho ho! Need a book for the holidays? 🎅',
 ]
+const NEW_YEAR_LINES = [
+  'Happy New Year! Which book are you starting first? 📚',
+  'New year, new shelf. What are we reading?',
+]
 const LINES = [
   'Chat with Bro Paul on WhatsApp 💬',
   "Hey there, I'm Bro Paul 👋 Let's chat!",
@@ -38,6 +42,7 @@ const LINES = [
   'Need lecture notes? I can help ✍️',
   'Got a question? Ask Bro Paul 🙋🏾‍♂️',
   ...(isChristmasSeason() ? XMAS_LINES : []),
+  ...(isNewYearSeason() ? NEW_YEAR_LINES : []),
 ]
 
 const read = (key, fallback, store = localStorage) => {
@@ -263,6 +268,10 @@ function BroPaulButton() {
             width={42}
             className="xs-hat pointer-events-none absolute -top-[22px] -left-[8px] drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
           />
+        )}
+        {/* New Year hat, in the same spot as the Christmas cap (season only) */}
+        {isNewYearSeason() && (
+          <img src="/newyear/hat.webp" alt="" draggable="false" className="ny-hat pointer-events-none absolute -top-[34px] left-[0px] w-[34px] drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]" />
         )}
         {/* bot badge */}
         <span className="pointer-events-none absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white text-[#11a14f] flex items-center justify-center shadow ring-2 ring-[#11a14f]/20">

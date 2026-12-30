@@ -25,7 +25,9 @@ import { getDismissedNewsIds, addDismissedNewsId } from '../lib/dismissedNews'
 import { useIsDesktopViewport } from '../hooks/useIsDesktopViewport'
 import { useActiveResource } from '../contexts/ActiveResourceContext'
 import ChristmasBell from '../components/christmas/ChristmasBell'
-import { isChristmasSeason } from '../lib/season'
+import NewYearBanner from '../components/newyear/NewYearBanner'
+import NewYearBell from '../components/newyear/NewYearBell'
+import { isChristmasSeason, isNewYearSeason } from '../lib/season'
 import ResourceCover from '../components/ResourceCover'
 import { categoriesOf, coverType } from '../lib/coverFor'
 
@@ -163,6 +165,7 @@ function Home() {
   const isDesktop = useIsDesktopViewport()
   const { openResource } = useActiveResource()
   const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
 
   const [collections, setCollections] = useState([])
   const [categoryRails, setCategoryRails] = useState([])
@@ -366,11 +369,13 @@ function Home() {
           >
             {xmas ? (
               <ChristmasBell size={32} />
+            ) : newYear ? (
+              <NewYearBell size={32} />
             ) : (
               <span className="material-symbols-outlined text-on-surface">notifications</span>
             )}
             {badgeCount > 0 && (
-              <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
+              <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ${xmas ? 'bg-[#e3121f]' : newYear ? 'bg-[#2f55ff]' : 'bg-orange-500'} text-white text-[10px] font-bold leading-none flex items-center justify-center border-2 border-surface`}>
                 {badgeCount > 9 ? '9+' : badgeCount}
               </span>
             )}
@@ -404,6 +409,8 @@ function Home() {
         </section>
 
         <AdvertBanner ads={ads} />
+
+        {newYear && <NewYearBanner />}
 
         <HomeEngagement />
 

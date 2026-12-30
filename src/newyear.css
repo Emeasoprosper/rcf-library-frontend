@@ -1,0 +1,139 @@
+/* RCFMOUAULIBRARYreact/student-dashboard/src/newyear.css
+   The New Year 2027 look. Everything here is a skin: html.ny is only there
+   from 31 December to 7 January (lib/season.js), and nothing moves place.
+   The install card and popup at the bottom are the everyday look. */
+
+/* ---------- Balloons on strings ---------- */
+.ny-year { display: flex; justify-content: center; align-items: flex-start; --ny-string: calc(var(--ny-size) * 0.36); padding-bottom: var(--ny-string); }
+.ny-balloon { position: relative; display: block; flex: none; }
+.ny-balloon + .ny-balloon { margin-left: calc(var(--ny-size) * -0.045); }
+.ny-balloon, .ny-push { transform-origin: 50% calc(100% + var(--ny-string)); }
+.ny-push { display: block; }
+.ny-balloon img { display: block; width: auto; max-width: none; user-select: none; filter: drop-shadow(0 calc(var(--ny-size) * 0.05) calc(var(--ny-size) * 0.07) rgba(0, 0, 0, 0.28)); }
+.ny-string { position: absolute; left: 50%; top: 97%; width: 10px; height: var(--ny-string); margin-left: -5px; color: #9a9a9a; overflow: visible; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); }
+/* Each balloon keeps its own time, so they never move in step. */
+@keyframes nySwayA { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 28% { transform: translate(1px, -5px) rotate(1.6deg); } 55% { transform: translate(-1px, -2px) rotate(3.4deg); } 80% { transform: translate(0, -6px) rotate(-0.8deg); } }
+@keyframes nySwayB { 0%, 100% { transform: translate(0, -4px) rotate(2.6deg); } 34% { transform: translate(-1px, 0) rotate(-2.2deg); } 62% { transform: translate(1px, -6px) rotate(-3.2deg); } 84% { transform: translate(0, -2px) rotate(0.9deg); } }
+.ny-balloon--1 { animation: nySwayA 7.4s ease-in-out infinite; }
+.ny-balloon--2 { animation: nySwayB 8.9s ease-in-out -2s infinite; }
+.ny-balloon--3 { animation: nySwayA 8.1s ease-in-out -4.6s infinite; }
+.ny-balloon--4 { animation: nySwayB 6.8s ease-in-out -3.1s infinite; }
+
+/* ---------- The 2027 card on Home ---------- */
+.ny-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 26px 16px 20px; text-align: center; background: #0b0b0c; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+html:not(.dark) .ny-hero { background: #ffffff; color: #161616; box-shadow: inset 0 0 0 1px #e2e2e6, 0 14px 30px -24px rgba(0, 0, 0, 0.5); }
+.ny-hero__lines { position: absolute; inset: 0; width: 100%; height: 100%; color: #303033; }
+html:not(.dark) .ny-hero__lines { color: #e4e4e9; }
+@keyframes nyFoil { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(9px) rotate(38deg); } }
+.ny-hero__foil { position: absolute; animation: nyFoil 6s ease-in-out infinite; }
+.ny-hero .ny-year { position: relative; --ny-string: calc(var(--ny-size) * 0.3); }
+.ny-hero__title { position: relative; margin-top: -4px; font-size: clamp(30px, 8.6vw, 44px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+.ny-hero__verse { position: relative; margin-top: 6px; font-size: 14.5px; line-height: 1.45; opacity: 0.72; }
+
+/* ---------- Streak and goal: same tiles, mirror flame and mirror ring ---------- */
+.ny-flame { width: 34px; height: 46px; margin: -4px 4px 0 6px; object-fit: contain; filter: brightness(1.25) saturate(1.1); }
+.ny-flame--out { filter: grayscale(1) brightness(0.8); }
+.ny-ring, .ny-ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-ring__lit { -webkit-mask: conic-gradient(#000 var(--ny-pct), transparent 0); mask: conic-gradient(#000 var(--ny-pct), transparent 0); }
+html.ny .ny-ring-text { font-size: 10.5px; color: #1a35b0; }
+html.ny.dark .xs-tile { background: linear-gradient(160deg, #262628 0%, #1a1a1c 100%); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+html.ny.dark .ny-ring-text { color: #ffffff; }
+
+/* Covers for files with no picture: the title is dark on the light ones. */
+html.ny .rc-scrim { display: none; }
+html.ny .rc-title { text-shadow: none; }
+html.ny .rc-cover--ink .rc-title { color: #161616; }
+html.ny .rc-cover[data-short='true'] .rc-title { display: none; }
+
+/* ---------- Colours: gold foil instead of Christmas red ---------- */
+html.ny .xs-ribbon {
+  background: linear-gradient(180deg, #fff0b3 0%, #ffcb3d 38%, #eba012 54%, #ffd666 100%); color: #2a1900;
+  box-shadow: 0 3px 8px -2px rgba(150, 95, 0, 0.55), inset 0 1px 0 #fff8dc, inset 0 -1px 0 rgba(140, 84, 0, 0.55);
+}
+html.ny .xs-dots-on { background: rgba(47, 85, 255, 0.22); }
+html.ny .xs-progress { background: #2f55ff; }
+html.ny .xs-switch-snow { display: none; }
+.ny-switch-star { position: absolute; right: -6px; top: -9px; width: 20px; height: auto; transform: rotate(14deg); pointer-events: none; }
+
+/* Light mode: the tiles and the quote card lose their snow dots. */
+html.ny:not(.dark) .xs-tile { background: linear-gradient(160deg, #ffffff 0%, #f6f7fa 100%); }
+html.ny:not(.dark) .xs-quote { background: linear-gradient(160deg, #f1f5ff 0%, #d9e4ff 100%); border-color: #c4d3fb; color: #14265c; }
+html.ny:not(.dark) .xs-quote .xs-muted { color: #14265c; }
+
+/* These pictures are wider than the tree: keep them off the words on phones. */
+@media (max-width: 639px) { html.ny .xs-deco { width: 33%; } }
+
+/* Book of the day: the same ribbon, in gold foil. */
+html.ny .botd__ribbon linearGradient:nth-of-type(1) stop:nth-child(1) { stop-color: #ffe48f; }
+html.ny .botd__ribbon linearGradient:nth-of-type(1) stop:nth-child(2) { stop-color: #ffc62e; }
+html.ny .botd__ribbon linearGradient:nth-of-type(1) stop:nth-child(3) { stop-color: #eea414; }
+html.ny .botd__ribbon linearGradient:nth-of-type(2) stop:nth-child(1) { stop-color: #b87505; }
+html.ny .botd__ribbon linearGradient:nth-of-type(2) stop:nth-child(2) { stop-color: #d9920c; }
+html.ny .botd__ribbon linearGradient:nth-of-type(2) stop:nth-child(3) { stop-color: #9a5f00; }
+html.ny .botd__ribbon linearGradient:nth-of-type(3) stop { stop-color: #fff3c4; }
+html.ny .botd__rtext { color: #2a1900; }
+html.ny .botd__cover { background: linear-gradient(160deg, #2446c9, #101f63); }
+.botd__star27 { position: absolute; left: 6%; top: 3%; width: 34%; }
+
+/* ---------- Ring round the profile picture ---------- */
+@keyframes nyRing { to { transform: rotate(360deg); } }
+.ny-avatar-ring { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+.ny-avatar-ring::before, .ny-avatar-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.4px)); }
+.ny-avatar-ring::before {
+  background: repeating-conic-gradient(#ffcb3d 0 11deg, #fff3c4 11deg 17deg, #5a3b00 17deg 18deg, #2f55ff 18deg 29deg, #a9bcff 29deg 35deg, #0b1a5c 35deg 36deg, #ff5a1f 36deg 47deg, #ffc3a3 47deg 53deg, #641d00 53deg 54deg, #c9ceda 54deg 65deg, #ffffff 65deg 71deg, #50545f 71deg 72deg);
+  animation: nyRing 26s linear infinite;
+}
+/* The light stays still while the tiles turn under it, like a mirror ball. */
+.ny-avatar-ring::after { background: conic-gradient(from 300deg, rgba(255, 255, 255, 0.75), transparent 14% 42%, rgba(0, 0, 0, 0.4) 55%, transparent 70% 90%, rgba(255, 255, 255, 0.75)); }
+
+/* ---------- Popups: gold buttons and labels ---------- */
+html.ny .ny-gold { background: linear-gradient(180deg, #ffe48f, #ffc62e 55%, #f2a916); color: #2a1900; font-weight: 800; box-shadow: inset 0 1px 0 #fff6d2, 0 5px 14px -7px rgba(150, 95, 0, 0.8); }
+html.ny .ny-chip, html.ny .xs-launch-chip { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: linear-gradient(180deg, #fff0b3 0%, #ffcb3d 38%, #eba012 54%, #ffd666 100%); color: #2a1900; font-weight: 800; }
+html.ny .ny-chip { margin-bottom: 8px; }
+html.ny .ny-news-foot { background: none; }
+html.ny .ny-news { border-top: 4px solid #ffc62e; }
+html.ny .xs-launch-line { background: #ffc62e; }
+
+/* ---------- Bro Paul's hat ---------- */
+@keyframes nyHat { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(-14deg) translateY(-1px); } }
+.ny-hat { animation: nyHat 3s ease-in-out infinite; transform-origin: 60% 95%; }
+
+/* ---------- The owl's balloon ---------- */
+@keyframes nyFlight { from { transform: translateX(105vw); } to { transform: translateX(calc(-100% - 5vw)); } }
+@keyframes nyFlightBob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-14px) rotate(1.4deg); } }
+.ny-flight { position: absolute; left: 0; animation: nyFlight 17s linear both; }
+.ny-flight__bob { display: flex; align-items: flex-end; animation: nyFlightBob 4.4s ease-in-out infinite; }
+.ny-flight__balloon { width: clamp(104px, 13vw, 168px); filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35)); }
+.ny-flight__rope { width: 46px; height: 2px; margin: 0 0 clamp(20px, 2.6vw, 34px) -40px; background: #e89a0c; }
+.ny-flight__flag { margin-bottom: clamp(6px, 1vw, 16px); padding: 9px 30px 9px 16px; background: #2f55ff; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%); }
+
+/* ---------- Desktop: every column in its own cell ----------
+   Same three columns, same width, same order. Only a gap and round corners. */
+.ny-frame { display: none; }
+@media (min-width: 768px) {
+  html.ny:not(.admin-mode) { --ny-gap: #000000; }
+  html.ny:not(.dark):not(.admin-mode) { --ny-gap: #dcdce0; }
+  html.ny:not(.admin-mode) .app-header { background: var(--ny-gap); border-bottom-color: transparent; }
+  html.ny:not(.admin-mode) .app-cell { height: calc(100vh - 80px) !important; border: 0; border-radius: 14px; }
+  html.ny:not(.admin-mode) .app-cell--left { left: 8px; width: calc(var(--sb-left) - 8px) !important; }
+  html.ny:not(.admin-mode) .app-cell--right { right: 8px; width: calc(var(--sb-right) - 8px) !important; }
+  html.ny:not(.admin-mode) .ny-frame {
+    display: block; position: fixed; z-index: 29; pointer-events: none;
+    top: 72px; bottom: 8px; left: calc(var(--sb-left) + 8px); right: 8px;
+    border-radius: 14px; box-shadow: 0 0 0 100vmax var(--ny-gap);
+  }
+}
+@media (min-width: 1024px) { html.ny:not(.admin-mode) .ny-frame { right: calc(var(--sb-right) + 8px); } }
+
+/* ---------- Install card and popup (all year) ---------- */
+.get-app { position: relative; isolation: isolate; overflow: hidden; background: #2f55ff; color: #fff; }
+.get-app::before { content: ''; position: absolute; z-index: -1; right: -56px; top: -70px; width: 210px; height: 210px; border-radius: 50%; background: #4a6cff; }
+.get-app::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%); transform: translateX(-120%); animation: getAppShine 6s ease-in-out infinite; }
+@keyframes getAppShine { 0%, 62% { transform: translateX(-120%); } 88%, 100% { transform: translateX(120%); } }
+@keyframes getAppFloat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+.get-app__art { animation: getAppFloat 5s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgba(0, 8, 60, 0.45)); }
+.get-app__cta { background: linear-gradient(180deg, #ffe48f, #ffc62e 55%, #f2a916); color: #2a1900; font-weight: 800; box-shadow: inset 0 1px 0 #fff6d2, 0 6px 16px -6px rgba(0, 0, 0, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-avatar-ring::before, .ny-balloon, .ny-hero__foil, .ny-hat, .ny-flight, .ny-flight__bob, .get-app::after, .get-app__art { animation: none !important; }
+}

@@ -3,11 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import './christmas.css'
+import './newyear.css'
 import App from './App.jsx'
 import { ThemeProvider } from './contexts/ThemeContext.jsx'
 import './lib/pushSound.js'
 import { AuthProvider } from './contexts/AuthContext.jsx'
 import { seedBackHistory } from './lib/backNav.js'
+import { isNewYearSeason } from './lib/season.js'
 import { MAINTENANCE_MODE } from './maintenance.js'
 import Maintenance from './pages/Maintenance.jsx'
 
@@ -30,6 +32,9 @@ window.addEventListener('appinstalled', () => {
   window.__deferredInstallPrompt = null
   window.dispatchEvent(new Event('appinstalled-app'))
 })
+
+// The New Year look (newyear.css) hangs off this class.
+if (isNewYearSeason()) document.documentElement.classList.add('ny')
 
 // Tells the self-repair script in index.html that the app code loaded.
 window.__rcfStarted = true

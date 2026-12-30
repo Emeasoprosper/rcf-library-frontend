@@ -10,11 +10,12 @@ import { Check, Copy, Download, ImagePlus, Link2, Loader2, Mail, Send, Share2, X
 import { closeShareSheet, useShareSheet } from '../../lib/shareSheet'
 import { SHARE_BACKGROUNDS } from '../../lib/quoteShareImage'
 import { SITE_URL } from '../../lib/shareQuote'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 // What the "card colours" button looks like for this quote.
 function seasonSwatch(kind) {
   const verse = kind === 'verse'
+  if (isNewYearSeason()) return verse ? 'linear-gradient(135deg,#fffdf7,#ffefcb)' : 'linear-gradient(135deg,#1d2a6b,#0d1230)'
   if (isChristmasSeason()) return verse ? 'linear-gradient(135deg,#fffdf7,#fff1d6)' : 'linear-gradient(135deg,#2c2c2e,#161618)'
   return verse ? 'linear-gradient(135deg,#1b2a70,#121c4d)' : 'linear-gradient(135deg,#ffffff,#eef2fb)'
 }

@@ -87,6 +87,15 @@ function OpenInBrowser({ android, onCancel }) {
   )
 }
 
+// The loud top of the popup: big floating picture on blue, with a sweep of light.
+function InstallHero() {
+  return (
+    <div className="get-app -mx-stack-lg -mt-stack-lg mb-stack-md h-44 flex items-center justify-center rounded-t-2xl">
+      <img src="/installApp.png" alt="" className="get-app__art w-40 h-40 object-contain" />
+    </div>
+  )
+}
+
 function InstallPrompt() {
   const [visible, setVisible] = useState(false)
   const [installing, setInstalling] = useState(false)
@@ -147,7 +156,7 @@ function InstallPrompt() {
           <OpenInBrowser android={android} onCancel={handleCancel} />
         ) : apkDownloaded ? (
           <>
-            <img src="/installApp.png" alt="" className="w-36 h-36 mx-auto object-contain mb-stack-md" />
+            <InstallHero />
             <h3 className="font-headline-sm text-headline-sm font-display text-on-surface mb-1">APK downloaded</h3>
             <p className="font-body-md text-body-md text-on-surface-variant mb-stack-md">
               Open the downloaded file from your notifications or Downloads folder, then tap Install (or Update) to
@@ -168,15 +177,15 @@ function InstallPrompt() {
             </>
           ) : status === 'update' ? (
             <>
-              <span className="material-symbols-outlined text-primary text-4xl mb-stack-sm">system_update</span>
-              <h3 className="font-headline-sm text-headline-sm font-display text-on-surface mb-1">Update Available</h3>
+              <InstallHero />
+              <h3 className="font-display text-[28px] leading-tight font-extrabold tracking-tight text-on-surface mb-1">Update Available</h3>
               <p className="font-body-md text-body-md text-on-surface-variant mb-stack-md">
                 A newer version of the app is available. Download and install it to get the latest version.
               </p>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={handleDownloadApk}
-                  className="w-full h-12 rounded-full bg-primary text-on-primary font-label-lg text-label-lg"
+                  className="get-app__cta w-full h-13 rounded-full text-[16px]"
                 >
                   Download Update
                 </button>
@@ -213,15 +222,15 @@ function InstallPrompt() {
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-on-surface-variant text-4xl mb-stack-sm">android</span>
-              <h3 className="font-headline-sm text-headline-sm font-display text-on-surface mb-1">Install App</h3>
+              <InstallHero />
+              <h3 className="font-display text-[28px] leading-tight font-extrabold tracking-tight text-on-surface mb-1">Install App</h3>
               <p className="font-body-md text-body-md text-on-surface-variant mb-stack-md">
                 Install the app to access downloaded materials and use the app offline.
               </p>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={handleDownloadApk}
-                  className="w-full h-12 rounded-full bg-primary text-on-primary font-label-lg text-label-lg"
+                  className="get-app__cta w-full h-13 rounded-full text-[16px]"
                 >
                   Install App
                 </button>
@@ -245,8 +254,8 @@ function InstallPrompt() {
           )
         ) : (
           <>
-            <img src="/installApp.png" alt="" className="w-36 h-36 mx-auto object-contain mb-stack-md" />
-            <h3 className="font-headline-sm text-headline-sm font-display text-on-surface mb-1">Install App</h3>
+            <InstallHero />
+            <h3 className="font-display text-[28px] leading-tight font-extrabold tracking-tight text-on-surface mb-1">Install App</h3>
             <p className="font-body-md text-body-md text-on-surface-variant mb-stack-md">
               Install the app to access downloaded materials, get notifications and use the app offline.
             </p>
@@ -271,7 +280,7 @@ function InstallPrompt() {
                 <button
                   onClick={handleInstallPwa}
                   disabled={installing}
-                  className="w-full h-12 rounded-full bg-primary text-on-primary font-label-lg text-label-lg disabled:opacity-60"
+                  className="get-app__cta w-full h-13 rounded-full text-[16px] disabled:opacity-60"
                 >
                   {installing ? 'Installing…' : 'Install App'}
                 </button>

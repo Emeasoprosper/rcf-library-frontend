@@ -8,6 +8,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import NewYearBell from '../newyear/NewYearBell'
+import { isNewYearSeason } from '../../lib/season'
 import { askPhoneForPush, getPushSubscriptionStatus } from '../../lib/pushNotifications'
 
 const HIDDEN_KEY = 'rcf_push_card_hidden_at'
@@ -66,13 +68,18 @@ function PushPermissionAsk() {
   }
 
   if (!mode || quiet) return null
+  const newYear = isNewYearSeason()
 
   return (
     <div className="fixed z-[60] left-3 right-3 bottom-[88px] md:left-auto md:right-6 md:bottom-6 md:w-[360px] rounded-2xl border border-outline bg-surface-container shadow-2xl p-4 animate-[fadeIn_.3s_ease-out]">
       <div className="flex items-start gap-3">
-        <div className="flex-none w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center">
-          <span className="material-symbols-outlined text-[22px]">notifications_active</span>
-        </div>
+        {newYear ? (
+          <NewYearBell size={56} />
+        ) : (
+          <div className="flex-none w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center">
+            <span className="material-symbols-outlined text-[22px]">notifications_active</span>
+          </div>
+        )}
         <div className="min-w-0 flex-grow">
           <p className="font-body-md text-body-md font-semibold text-on-surface">
             {mode === 'ask' ? "Don't miss new books 📚" : 'Notifications are blocked'}
@@ -95,7 +102,7 @@ function PushPermissionAsk() {
           <button
             onClick={turnOn}
             disabled={busy}
-            className="flex-1 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-label-md text-label-md font-semibold disabled:opacity-60"
+            className="ny-gold flex-1 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-label-md text-label-md font-semibold disabled:opacity-60"
           >
             {busy ? 'Please wait…' : 'Turn on'}
           </button>
@@ -105,7 +112,7 @@ function PushPermissionAsk() {
               hide()
               navigate('/settings/notifications')
             }}
-            className="flex-1 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-label-md text-label-md font-semibold"
+            className="ny-gold flex-1 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-label-md text-label-md font-semibold"
           >
             Show me how
           </button>

@@ -7,6 +7,7 @@
 import FitLine from '../ui/FitLine'
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { isNewYearSeason } from '../../lib/season'
 import './BookOfTheDayCard.css'
 
 const compact = (n) => {
@@ -146,7 +147,7 @@ export default function BookOfTheDayCard({ title, subtitle, author, pages, views
                 <img src={coverUrl} alt="" className="botd__img" onError={() => setCoverFailed(true)} />
               ) : (
                 <>
-                  <svg className="botd__holly" viewBox="0 0 70 50">
+                  {isNewYearSeason() ? <img src="/newyear/star.webp" alt="" className="botd__star27" /> : <svg className="botd__holly" viewBox="0 0 70 50">
                     <path d="M2 4 C10 6 16 2 22 8 C18 12 20 16 14 18 C10 14 6 16 2 12 Z" fill="#2f6b3c" opacity=".9" />
                     <path d="M14 2 C22 0 26 6 34 4 C32 10 36 13 30 16 C26 12 20 13 16 9 Z" fill="#3c7a45" opacity=".85" />
                     <path d="M4 16 C8 20 6 26 12 30 C6 32 4 36 0 34 L0 18 Z" fill="#2a5e36" opacity=".85" />
@@ -158,7 +159,7 @@ export default function BookOfTheDayCard({ title, subtitle, author, pages, views
                     <circle cx="28" cy="9" r="1.6" fill="#a8151a" />
                     <circle cx="15.8" cy="12.2" r=".7" fill="#ffb3b3" opacity=".7" />
                     <circle cx="20.2" cy="14.7" r=".6" fill="#ffb3b3" opacity=".7" />
-                  </svg>
+                  </svg>}
                   <div className="botd__ctitle">
                     {coverLines(title).map((l, i) => <span key={i}>{l}<br /></span>)}
                   </div>

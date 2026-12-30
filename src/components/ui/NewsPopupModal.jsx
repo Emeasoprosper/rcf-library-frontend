@@ -46,7 +46,7 @@ function NewsPopupModalBody({ news, onClose, onViewAll }) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm max-h-[85vh] flex flex-col bg-surface-container border border-outline rounded-2xl overflow-hidden"
+        className="ny-news relative w-full max-w-sm max-h-[85vh] flex flex-col bg-surface-container border border-outline rounded-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -69,7 +69,7 @@ function NewsPopupModalBody({ news, onClose, onViewAll }) {
           )}
 
           <div className="p-stack-lg">
-            <span className="font-label-sm text-label-sm text-primary uppercase tracking-wide">
+            <span className="ny-chip font-label-sm text-label-sm text-primary uppercase tracking-wide">
               {categoryLabel}
             </span>
 
@@ -84,10 +84,10 @@ function NewsPopupModalBody({ news, onClose, onViewAll }) {
         </div>
 
         {onViewAll && (
-          <div className="flex-none p-stack-lg pt-stack-md bg-gradient-to-t from-orange-500/15 via-transparent to-transparent">
+          <div className="ny-news-foot flex-none p-stack-lg pt-stack-md bg-gradient-to-t from-orange-500/15 via-transparent to-transparent">
             <button
               onClick={onViewAll}
-              className="w-full py-3.5 rounded-lg font-label-md text-label-md font-semibold bg-orange-500 text-white active:scale-[0.98] transition-transform"
+              className="ny-gold w-full py-3.5 rounded-lg font-label-md text-label-md font-semibold bg-orange-500 text-white active:scale-[0.98] transition-transform"
             >
               Read Full Detail
             </button>

@@ -72,17 +72,18 @@ function InstallSidebarCard() {
     <button
       onClick={handleClick}
       disabled={busy}
-      className="mx-3 mb-3 mt-auto rounded-xl border border-outline px-2.5 py-2.5 flex items-center gap-3 text-left transition-all hover:border-primary/40 hover:-translate-y-0.5 disabled:opacity-60 overflow-hidden relative"
-      style={{ background: cardGradient }}
+      className="get-app mx-3 mb-3 mt-auto w-[calc(100%-1.5rem)] rounded-2xl p-4 flex items-end justify-between gap-2 text-left transition-transform hover:-translate-y-0.5 disabled:opacity-60"
     >
-      <img src="/installApp.png" alt="" className="w-14 h-14 flex-none object-contain" />
-      <div className="min-w-0 flex-1">
-        <p className="font-label-sm text-label-sm font-semibold text-on-surface truncate">{label}</p>
-        <p className="font-label-sm text-[11px] text-on-surface-variant">Use RCF Library offline</p>
-      </div>
-      <span className="material-symbols-outlined text-primary text-[18px] flex-none">
-        {android && (status === 'current' || status === 'unknown') ? 'open_in_new' : 'chevron_right'}
+      <span className="min-w-0 flex flex-col items-start">
+        <span className="font-display text-[21px] leading-[1.1] font-extrabold tracking-tight">Use RCF Library offline</span>
+        <span className="get-app__cta mt-3 inline-flex items-center gap-1 h-9 rounded-full pl-4 pr-2.5 text-[13px]">
+          {label}
+          <span className="material-symbols-outlined text-[18px]">
+            {android && (status === 'current' || status === 'unknown') ? 'open_in_new' : 'chevron_right'}
+          </span>
+        </span>
       </span>
+      <img src="/installApp.png" alt="" className="get-app__art w-[112px] h-[112px] flex-none object-contain -mr-2 -mb-1" />
     </button>
   )
 }

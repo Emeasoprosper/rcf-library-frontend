@@ -4,7 +4,7 @@
 // tree and the quote the dark card with the snowman, each with the red
 // ribbon, like the home cards. The rest of the year: navy verse, white quote.
 // Drawn on a canvas (no screenshot of the page), so it is always clean.
-import { isChristmasSeason } from './season'
+import { isChristmasSeason, isNewYearSeason } from './season'
 
 const W = 1600
 const H = 900
@@ -45,6 +45,11 @@ function wrap(ctx, text, width) {
 
 function themeFor(kind, xmas) {
   const verse = kind === 'verse'
+  if (isNewYearSeason()) {
+    return verse
+      ? { bg: ['#fffdf7', '#ffefcb'], text: '#1c1c1c', by: '#1c1c1c', soft: '#7a5a2a', deco: '/newyear/sun.webp', snow: null, ribbon: true }
+      : { bg: ['#1d2a6b', '#0d1230'], text: '#ffffff', by: '#ffffff', soft: 'rgba(255,255,255,0.75)', deco: '/newyear/book.webp', snow: null, ribbon: true }
+  }
   if (xmas) {
     return verse
       ? { bg: ['#fffdf7', '#fff1d6'], text: '#1c1c1c', by: '#1c1c1c', soft: '#7a5a2a', deco: '/christmas/tree.webp', snow: 'rgba(214, 170, 96, 0.22)', ribbon: true }
@@ -163,17 +168,18 @@ export async function drawQuoteImage({ kind, label, text, by, background = 'seas
   if (t.ribbon) {
     const lw = ctx.measureText(labelText).width + 64
     const rg = ctx.createLinearGradient(0, 90, 0, 150)
-    rg.addColorStop(0, '#ef2b2b')
-    rg.addColorStop(1, '#c4121a')
+    const gold = isNewYearSeason()
+    rg.addColorStop(0, gold ? '#ffe48f' : '#ef2b2b')
+    rg.addColorStop(1, gold ? '#f0a51a' : '#c4121a')
     ctx.save()
-    ctx.shadowColor = 'rgba(196,18,26,0.45)'
+    ctx.shadowColor = gold ? 'rgba(150,95,0,0.4)' : 'rgba(196,18,26,0.45)'
     ctx.shadowBlur = 18
     ctx.shadowOffsetY = 6
     ctx.fillStyle = rg
     roundRect(ctx, left, 90, lw, 58, 29)
     ctx.fill()
     ctx.restore()
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = gold ? '#2a1900' : '#ffffff'
     ctx.textBaseline = 'middle'
     ctx.fillText(labelText, left + 32, 120)
   } else {

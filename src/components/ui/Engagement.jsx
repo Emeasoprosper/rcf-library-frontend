@@ -12,7 +12,7 @@ import { useFitCard } from '../../lib/fitText'
 import { loadPath, TYPES } from '../../lib/readingPath'
 import { fetchBookOfTheDay, refreshBookOfTheDay, displayViews } from '../../lib/bookOfTheDay'
 import BookOfTheDayCard from '../home/BookOfTheDayCard'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 import { useTheme } from '../../contexts/ThemeContext'
 import { Link } from 'react-router-dom'
 import { engagementApi, resourcesApi } from '../../services/api'
@@ -462,7 +462,7 @@ function HomeStreakTile({ streak }) {
   return (
     <Link to="/achievements" aria-label={`Daily reading streak: ${streak.current} days`} className="xs-tile rcf-lift relative rounded-2xl pl-2 pr-2.5 pt-5 pb-3 flex items-center gap-1 min-w-0">
       <span className="xs-ribbon xs-ribbon--tile">Daily reading streak</span>
-      <span className="xs-tile-icon flex-none"><AnimatedFlame size={40} lit={alive || streak.readToday} /></span>
+      <span className="xs-tile-icon flex-none">{isNewYearSeason() ? <img src="/newyear/flame.webp" alt="" className={`ny-flame ${alive || streak.readToday ? '' : 'ny-flame--out'}`} /> : <AnimatedFlame size={40} lit={alive || streak.readToday} />}</span>
       <FitLine min={10} className="flex-1 leading-none text-[28px] sm:text-[32px]">
         <span className="font-display font-extrabold tracking-tight">{streak.current}</span>{' '}
         <span className="text-[0.52em] font-medium">{streak.current === 1 ? 'DAY' : 'DAYS'}</span>
@@ -489,7 +489,12 @@ function HomeGoalTile({ week }) {
       {celebrate && <Confetti count={12} />}
       <span className="xs-ribbon xs-ribbon--tile">Weekly reading goal</span>
       <span className={`xs-tile-icon relative flex-none ${hit ? 'rcf-goal-glow' : ''}`} style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        {isNewYearSeason() ? (
+          <span className="ny-ring" style={{ '--ny-pct': `${pct * 100}%` }} aria-hidden="true">
+            <img src="/newyear/ring-unlit.webp" alt="" />
+            <img src="/newyear/ring-lit.webp" alt="" className="ny-ring__lit" />
+          </span>
+        ) : <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <circle cx={size / 2} cy={size / 2} r={r} stroke="#d5d9df" strokeWidth={stroke} fill="none" />
           <circle
             cx={size / 2}
@@ -503,8 +508,8 @@ function HomeGoalTile({ week }) {
             strokeDashoffset={c * (1 - pct)}
             style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.2,0.8,0.2,1)' }}
           />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-[12px] font-bold text-[#15803d]">
+        </svg>}
+        <span className="ny-ring-text absolute inset-0 flex items-center justify-center text-[12px] font-bold text-[#15803d]">
           {hit ? <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}>check</span> : `${Math.round(target * 100)}%`}
         </span>
       </span>
@@ -556,13 +561,14 @@ function DailySlide({ slide, xmas, dark }) {
 
 function DailyCarousel() {
   const { theme } = useTheme()
-  const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
+  const xmas = isChristmasSeason() || newYear // a picture stands on the card in both seasons
   const day = lagosToday()
   const v = verseOfTheDay()
   const t = tipOfTheDay()
   const slides = [
-    { kind: 'verse', label: 'Verse of the day', text: v.text, by: v.ref, id: `${day}-verse`, deco: '/christmas/tree.webp' },
-    { kind: 'quote', label: 'Quote of the day', text: t.text, by: 'RCF Library', id: `${day}-tip`, deco: '/christmas/snowman.webp' },
+    { kind: 'verse', label: 'Verse of the day', text: v.text, by: v.ref, id: `${day}-verse`, deco: newYear ? '/newyear/sun.webp' : '/christmas/tree.webp' },
+    { kind: 'quote', label: 'Quote of the day', text: t.text, by: 'RCF Library', id: `${day}-tip`, deco: newYear ? '/newyear/book.webp' : '/christmas/snowman.webp' },
   ]
   const n = slides.length
   const [pos, setPos] = useState(0)
@@ -665,7 +671,7 @@ function DailyCarousel() {
             onClick={() => go(i)}
             aria-label={`Show ${s.label}`}
             aria-current={i === index}
-            className={`h-2 rounded-full overflow-hidden transition-all duration-300 ${i === index ? 'w-9 bg-[#e3121f]/20' : 'w-2 bg-on-surface/25'}`}
+            className={`h-2 rounded-full overflow-hidden transition-all duration-300 ${i === index ? 'xs-dots-on w-9 bg-[#e3121f]/20' : 'w-2 bg-on-surface/25'}`}
           >
             {i === index && <span key={cycle} className="xs-progress block h-full bg-[#e3121f]" style={{ '--xs-dur': `${ROTATE_MS}ms` }} />}
           </button>

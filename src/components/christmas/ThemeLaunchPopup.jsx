@@ -3,16 +3,17 @@
 // Left: a little looping "video" of the switch being tapped - a phone on
 // mobile, a laptop on desktop - flipping a mini home screen between dark and
 // light. Right: the news, a "Try it now" button that switches the real app,
-// and a Merry Christmas sign-off. Snow falls through the whole popup.
+// and a season's greeting. Snow falls through the whole popup (foil at New Year).
 // Shown once per device, after sign-in, when no other popup is open.
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import ThemeToggle from '../ui/ThemeToggle'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 const SEEN_KEY = 'rcf_theme_launch_seen'
 const CYCLE_MS = 3200
+const FOIL = ['#ffcb3d', '#2f55ff', '#ff5a1f', '#c9ceda']
 const FLAKES = Array.from({ length: 34 }, (_, i) => ({
   left: (i * 37) % 100,
   size: 8 + ((i * 7) % 12),
@@ -24,6 +25,7 @@ const FLAKES = Array.from({ length: 34 }, (_, i) => ({
 }))
 
 function SnowLayer() {
+  const newYear = isNewYearSeason()
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {FLAKES.map((f, i) => (
@@ -32,7 +34,7 @@ function SnowLayer() {
           className="xs-flake"
           style={{ left: `${f.left}%`, fontSize: f.size, '--dur': `${f.dur}s`, '--delay': `${f.delay}s`, '--dx': `${f.dx}px`, '--o': f.o }}
         >
-          {f.ch}
+          {newYear ? <i className="block" style={{ width: f.size * 0.6, height: f.size * 0.9, background: FOIL[i % FOIL.length], transform: `rotate(${i * 29}deg)` }} /> : f.ch}
         </span>
       ))}
     </div>
@@ -74,19 +76,19 @@ function DemoScreen({ light, wide = false }) {
           </span>
           <span className="xs-demo-card rounded-md p-1.5 flex gap-1 items-end shadow-sm">
             <span className="flex-1 flex flex-col gap-1">
-              <span className="h-1.5 w-11 rounded-full bg-red-600" />
+              <span className="h-1.5 xs-launch-line w-11 rounded-full bg-red-600" />
               <span className="h-1 w-full rounded-full bg-black/25" />
               <span className="h-1 w-4/5 rounded-full bg-black/25" />
             </span>
-            <span className="text-[14px] leading-none">🎄</span>
+            {isNewYearSeason() ? <img src="/newyear/sun.webp" alt="" className="w-4 h-4 object-contain" /> : <span className="text-[14px] leading-none">🎄</span>}
           </span>
           {wide && (
             <span className="xs-demo-soft rounded-md p-1.5 flex gap-1 items-end">
               <span className="flex-1 flex flex-col gap-1">
-                <span className="h-1.5 w-11 rounded-full bg-red-600" />
+                <span className="h-1.5 xs-launch-line w-11 rounded-full bg-red-600" />
                 <span className="h-1 w-4/5 rounded-full bg-current opacity-30" />
               </span>
-              <span className="text-[14px] leading-none">⛄</span>
+              {isNewYearSeason() ? <img src="/newyear/book.webp" alt="" className="w-4 h-4 object-contain" /> : <span className="text-[14px] leading-none">⛄</span>}
             </span>
           )}
         </div>
@@ -150,6 +152,7 @@ export default function ThemeLaunchPopup() {
   const [open, setOpen] = useState(false)
   const [tried, setTried] = useState(false)
   const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -202,27 +205,31 @@ export default function ThemeLaunchPopup() {
         onClick={(e) => e.stopPropagation()}
       >
         {/* the demo */}
-        <div className="relative overflow-hidden flex items-center justify-center py-8 md:py-10 min-h-[290px] md:min-h-[460px] bg-gradient-to-br from-[#0b1430] via-[#14254f] to-[#3b1530]">
+        <div className="relative overflow-hidden flex items-center justify-center py-8 md:py-10 min-h-[290px] md:min-h-[460px] bg-gradient-to-br from-[#0b1430] via-[#14254f] to-[#3b1530]" style={newYear ? { background: '#0b0b0c' } : undefined}>
           <span className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#ffd54a]/15 blur-2xl" aria-hidden="true" />
-          <span className="absolute -bottom-16 -right-10 w-56 h-56 rounded-full bg-[#e3121f]/20 blur-2xl" aria-hidden="true" />
+          <span className={`absolute -bottom-16 -right-10 w-56 h-56 rounded-full blur-2xl ${newYear ? 'bg-[#2f55ff]/25' : 'bg-[#e3121f]/20'}`} aria-hidden="true" />
           <SnowLayer />
           <div className="relative md:hidden"><DemoVideo /></div>
           <div className="relative hidden md:flex w-full justify-center"><DemoVideo wide /></div>
           {xmas && <img src="/christmas/tree.webp" alt="" className="absolute bottom-0 left-2 w-[64px] md:w-[84px] drop-shadow-xl" />}
           {xmas && <img src="/christmas/snowman.webp" alt="" className="absolute bottom-0 right-1 w-[70px] md:w-[92px] drop-shadow-xl" />}
-          <button
-            ref={closeRef}
-            onClick={close}
-            aria-label="Close"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/35 text-white flex items-center justify-center active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
+          {newYear && <img src="/newyear/sun.webp" alt="" className="absolute bottom-2 left-2 w-[72px] md:w-[92px] drop-shadow-xl" />}
+          {newYear && <img src="/newyear/book.webp" alt="" className="absolute bottom-2 right-2 w-[58px] md:w-[78px] drop-shadow-xl" />}
         </div>
+
+        {/* Close: always the popup's own top right corner */}
+        <button
+          ref={closeRef}
+          onClick={close}
+          aria-label="Close"
+          className="absolute z-20 top-3 right-3 w-10 h-10 rounded-full bg-black/45 text-white md:bg-surface-container-high md:text-on-surface flex items-center justify-center active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[20px]">close</span>
+        </button>
 
         {/* the news */}
         <div className="rcf-step px-6 pt-6 pb-7 md:px-9 md:py-10 flex flex-col justify-center">
-          <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e3121f] text-white text-[11px] font-extrabold uppercase tracking-wider shadow">
+          <span className="xs-launch-chip self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e3121f] text-white text-[11px] font-extrabold uppercase tracking-wider shadow">
             ✨ New
           </span>
           <h2 id="xs-launch-title" className="font-display text-[30px] md:text-[38px] leading-[1.05] font-extrabold tracking-tight text-on-surface mt-3">
@@ -240,6 +247,7 @@ export default function ThemeLaunchPopup() {
           <button
             onClick={tryIt}
             className="rcf-press mt-5 w-full md:w-auto md:self-start md:px-10 py-3.5 rounded-2xl bg-gradient-to-r from-[#e3121f] to-[#ff5a3c] text-white font-label-md text-label-md font-semibold shadow-lg"
+            style={newYear ? { background: '#2f55ff' } : undefined}
           >
             {tried ? `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode` : 'Try it now'}
           </button>
@@ -247,7 +255,7 @@ export default function ThemeLaunchPopup() {
             {tried ? 'Done' : 'Maybe later'}
           </button>
           <p className="mt-3 text-[13px] font-semibold text-on-surface">
-            {xmas ? 'Enjoy Christmas! 🎄 From all of us at RCF MOUAU Library' : 'Enjoy! From all of us at RCF MOUAU Library 🤍'}
+            {newYear ? 'Happy New Year from all of us at RCF MOUAU Library' : xmas ? 'Enjoy Christmas! 🎄 From all of us at RCF MOUAU Library' : 'Enjoy! From all of us at RCF MOUAU Library 🤍'}
           </p>
         </div>
       </div>

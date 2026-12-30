@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
 import { Confetti, BookBuddy } from './Celebrate'
+import BalloonYear from '../newyear/BalloonYear'
+import { isNewYearSeason } from '../../lib/season'
 
 const SEEN_KEY = 'rcf_new_month_seen'
 const SHOW_DAYS = 3
@@ -70,13 +72,14 @@ function NewMonthCelebration() {
     setOpen(false)
   }
 
+  const newYear = month === 1 && isNewYearSeason()
   const monthName = new Date(year, month - 1, 1).toLocaleString('en-US', { month: 'long' })
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Happy new month"
+      aria-label={newYear ? 'Happy New Year' : 'Happy new month'}
       data-celebration="new-month"
       className="fixed inset-0 z-[240] flex items-end md:items-center justify-center md:p-6 bg-black/60 backdrop-blur-sm overflow-hidden"
       onClick={close}
@@ -86,35 +89,38 @@ function NewMonthCelebration() {
         className="rcf-pop relative w-full rounded-t-[28px] md:rounded-[32px] md:max-w-3xl overflow-hidden bg-surface-container border border-outline shadow-2xl flex flex-col md:grid md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="rcf-gradient relative bg-gradient-to-br from-[#0d9488] via-[#14b8a6] to-[#5b7cfa] flex items-center justify-center h-[30vh] min-h-[200px] md:h-auto md:min-h-[440px] overflow-hidden">
-          <span className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" aria-hidden="true" />
-          <span className="absolute bottom-6 left-6 font-display text-[90px] md:text-[140px] font-black leading-none text-white/15 select-none" aria-hidden="true">
+        <div className={`relative ${newYear ? 'bg-[#0b0b0c]' : 'rcf-gradient bg-gradient-to-br from-[#0d9488] via-[#14b8a6] to-[#5b7cfa]'} flex items-center justify-center h-[30vh] min-h-[200px] md:h-auto md:min-h-[440px] overflow-hidden`}>
+          {!newYear && <span className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" aria-hidden="true" />}
+          {!newYear && <span className="absolute bottom-6 left-6 font-display text-[90px] md:text-[140px] font-black leading-none text-white/15 select-none" aria-hidden="true">
             {String(month).padStart(2, '0')}
-          </span>
-          <BookBuddy color="#ffd166" prop="sun" className="relative w-[48%] max-w-[200px] md:w-[66%] md:max-w-[280px] drop-shadow-2xl" />
-          <button
-            onClick={close}
-            aria-label="Close"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/25 text-white flex items-center justify-center active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
+          </span>}
+          {newYear ? <BalloonYear size="118px" className="translate-y-3" /> : <BookBuddy color="#ffd166" prop="sun" className="relative w-[48%] max-w-[200px] md:w-[66%] md:max-w-[280px] drop-shadow-2xl" />}
         </div>
 
+        {/* Close: always the popup's own top right corner */}
+        <button
+          onClick={close}
+          aria-label="Close"
+          className="absolute z-20 top-3 right-3 w-10 h-10 rounded-full bg-black/45 text-white md:bg-surface-container-high md:text-on-surface flex items-center justify-center active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[20px]">close</span>
+        </button>
+
         <div className="rcf-step px-6 pt-6 pb-7 md:px-10 md:py-12 flex flex-col justify-center">
-          <span className="self-start px-3 py-1 rounded-full bg-teal-500/15 text-teal-500 font-label-sm text-label-sm uppercase tracking-wide">
+          <span className={`self-start px-3 py-1 rounded-full font-label-sm text-label-sm uppercase tracking-wide ${newYear ? 'bg-[#ffc62e] text-[#2a1900]' : 'bg-teal-500/15 text-teal-500'}`}>
             Welcome to {monthName}
           </span>
           <h2 className="font-display text-[34px] md:text-[46px] leading-[1.02] font-extrabold tracking-tight text-on-surface mt-3">
-            Happy New Month! 🎉
+            {newYear ? 'Happy New Year!' : 'Happy New Month! 🎉'}
           </h2>
           <p className="font-body-md text-body-md text-on-surface-variant mt-3">{MESSAGES[month - 1]}</p>
           <p className="font-label-sm text-label-sm text-on-surface-variant mt-3">From all of us at RCF MOUAU Library 🤍</p>
           <button
             onClick={close}
             className="rcf-press mt-6 w-full md:w-auto md:self-start md:px-10 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-[#5b7cfa] text-white font-label-md text-label-md font-semibold shadow-lg"
+            style={newYear ? { background: '#2f55ff' } : undefined}
           >
-            Let’s go 🚀
+            {newYear ? 'Start 2027' : 'Let’s go 🚀'}
           </button>
         </div>
       </div>

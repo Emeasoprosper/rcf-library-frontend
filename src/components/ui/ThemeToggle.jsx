@@ -3,7 +3,7 @@
 // Night sky + moon in dark mode, blue sky + sun in light mode; during the
 // Christmas season it wears a little line of snow on top.
 import { useTheme } from '../../contexts/ThemeContext'
-import { isChristmasSeason } from '../../lib/season'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 const STARS = [[8, 7], [15, 18], [22, 9], [11, 23]]
 
@@ -31,6 +31,7 @@ function ThemeToggle({ className = '' }) {
         <span className="xs-switch-knob" />
       </span>
       {xmas && <span className="xs-switch-snow" aria-hidden="true" />}
+      {isNewYearSeason() && <img src="/newyear/star.webp" alt="" className="ny-switch-star" />}
     </button>
   )
 }

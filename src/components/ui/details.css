@@ -1,0 +1,164 @@
+/* RCFMOUAULIBRARYreact/student-dashboard/src/components/ui/details.css
+   The details popup (DetailsFrame.jsx). The popup has a fixed height inside
+   the screen, and everything in it is sized from that height (cqh), so it
+   fits short laptops and small phones without scrolling. */
+.df-root {
+  position: fixed; inset: 0; z-index: 300; height: 100dvh; overflow: hidden;
+  display: grid; place-items: center; padding: 34px 14px 26px;
+  background: rgba(0, 0, 0, 0.66); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  font-family: Inter, system-ui, sans-serif;
+}
+.df-root.is-page { background: #0b0b0c; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 60; }
+html:not(.dark) .df-root.is-page { background: #e3e4ea; }
+
+@keyframes dfIn { from { opacity: 0; transform: translateY(26px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes dfStep { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes dfSway { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-6px); } }
+@keyframes dfHang { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes dfFoil { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(12px) rotate(44deg); } }
+
+.df-wrap { --ph: 29%; position: relative; width: 100%; max-width: 440px; height: min(100%, 720px); animation: dfIn 480ms cubic-bezier(0.2, 0.9, 0.25, 1.08) both; }
+.df-card {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 28px; container-type: size;
+  background: var(--color-surface-container); color: var(--color-on-surface);
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(128, 128, 128, 0.22);
+}
+
+/* ---------- Picture ---------- */
+.df-photo { position: absolute; left: 0; right: 0; top: 0; height: var(--ph); overflow: hidden; background: #0b0b0c; --df-year: 9.5cqh; }
+.df-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: 0; transform: scale(1.06); transition: opacity 450ms ease, transform 6s ease-out; }
+.df-photo > img.is-active { opacity: 1; transform: scale(1); }
+.df-photo > .df-scene--gender { object-position: 50% 68%; }
+.df-photo > .df-scene--rcf { object-position: 50% 26%; }
+.df-photo > .df-scene--reason { object-position: 50% 52%; }
+.df-photo > .df-scene--heard { object-position: 50% 30%; }
+.df-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.05) 70%); }
+.df-photo .df-year { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; }
+
+/* ---------- Question ---------- */
+.df-panel { position: absolute; left: 0; right: 0; top: var(--ph); bottom: 0; display: flex; flex-direction: column; padding: 2.6cqh 20px 2.4cqh; overflow-y: auto; }
+.df-top { display: flex; align-items: center; justify-content: space-between; min-height: 12px; }
+.df-steps { display: flex; gap: 6px; }
+.df-steps span { width: 10px; height: 7px; border-radius: 99px; background: rgba(128, 128, 128, 0.38); transition: width 300ms ease, background 300ms ease; }
+.df-steps .is-done { background: #ffc62e; }
+.df-steps .is-current { width: 32px; background: #2f55ff; }
+.df-close { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; color: var(--color-on-surface); background: var(--color-surface-container-high); }
+.df-close .material-symbols-outlined { font-size: 21px; }
+/* Phone: it sits on the picture. */
+@media (max-width: 767px) { .df-close { background: rgba(0, 0, 0, 0.55); color: #fff; } }
+
+.df-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 1.2cqh 0; animation: dfStep 340ms ease both; }
+.df-title { margin: 0; font-size: clamp(23px, 4.5cqh, 32px); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.df-subtitle { margin: 6px 0 0; font-size: clamp(13.5px, 2.2cqh, 16px); line-height: 1.4; color: var(--color-on-surface-variant); }
+.df-error { margin: 1.4cqh 0 0; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.35; font-weight: 600; background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+html.dark .df-error { color: #ffb4ab; }
+
+/* ---------- Answers: the 2027 cover colours ---------- */
+.df-options { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.5cqh, 12px); margin-top: 2.6cqh; }
+.df-options.is-odd .df-option:first-child { grid-column: 1 / -1; }
+.df-option {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: clamp(46px, 9.4cqh, 74px); padding: 6px 14px;
+  border: 0; border-radius: 18px; cursor: pointer; text-align: left; font: 700 clamp(14px, 2.3cqh, 16.5px)/1.18 Inter, system-ui, sans-serif;
+  background: var(--bg); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 14px -10px rgba(0, 0, 0, 0.35);
+  transition: transform 150ms ease, box-shadow 200ms ease;
+}
+.df-option--1 { --bg: #2f55ff; --ink: #fffffc; }
+.df-option--2 { --bg: #ffc62e; --ink: #161616; }
+.df-option--3 { --bg: #ff6a2b; --ink: #161616; }
+.df-option--4 { --bg: #c9f3ec; --ink: #161616; }
+.df-option--5 { --bg: #d9ccff; --ink: #161616; }
+.df-option--6 { --bg: #dde3f0; --ink: #161616; }
+.df-option:active { transform: scale(0.97); }
+.df-option[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--color-surface-container), 0 0 0 6px var(--bg); }
+.df-option:disabled { opacity: 0.6; }
+.df-emoji { font-size: clamp(20px, 3.4cqh, 27px); line-height: 1; }
+
+/* Two or three answers: taller cards, emoji on top. */
+.df-options.is-few .df-option { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(64px, 16.5cqh, 124px); padding: 12px 16px; font-size: clamp(16px, 2.7cqh, 19px); }
+.df-options.is-few.is-odd .df-option { min-height: clamp(56px, 13.5cqh, 100px); }
+.df-options.is-few .df-emoji { font-size: clamp(22px, 4.6cqh, 34px); }
+/* Narrow popups: emoji above the words so long answers fit. */
+@media (max-width: 1023px) {
+  .df-options:not(.is-few) .df-option { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 8px 12px; font-size: clamp(13.5px, 2.1cqh, 15.5px); }
+  .df-options:not(.is-few) .df-emoji { font-size: clamp(18px, 3cqh, 24px); }
+}
+
+/* ---------- Boxes to fill ---------- */
+.df-fields { display: flex; flex-direction: column; gap: clamp(9px, 1.7cqh, 14px); margin-top: 2.4cqh; }
+.df-pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.df-input {
+  width: 100%; min-width: 0; height: clamp(46px, 8cqh, 54px); padding: 0 16px; border-radius: 16px; font: 500 16px Inter, system-ui, sans-serif;
+  color: var(--color-on-surface); background: var(--color-surface-container-low); border: 1.5px solid var(--color-outline);
+}
+.df-input::placeholder { color: var(--color-on-surface-variant); opacity: 0.85; }
+.df-input:focus { outline: none; border-color: #2f55ff; box-shadow: 0 0 0 4px rgba(47, 85, 255, 0.2); }
+html.dark select.df-input { color-scheme: dark; }
+.df-label { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--color-on-surface-variant); }
+.df-levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.df-level { height: clamp(44px, 7.4cqh, 50px); padding: 0; border-radius: 13px; cursor: pointer; font: 700 14px Inter, system-ui, sans-serif; color: var(--color-on-surface); background: var(--color-surface-container-low); border: 1.5px solid var(--color-outline); }
+.df-level[aria-pressed='true'] { background: #2f55ff; border-color: #2f55ff; color: #fff; }
+.df-check { display: flex; align-items: center; gap: 10px; min-height: 26px; font-size: 14px; line-height: 1.3; cursor: pointer; }
+.df-check input { flex: none; width: 20px; height: 20px; accent-color: #2f55ff; }
+
+/* ---------- Bottom row ---------- */
+.df-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.df-skip { min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; font: 600 14px Inter, system-ui, sans-serif; color: var(--color-on-surface-variant); }
+.df-skip:hover { color: var(--color-on-surface); }
+.df-back { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; color: var(--color-on-surface); background: none; border: 1.5px solid var(--color-outline); }
+.df-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-left: auto; min-height: 48px; padding: 0 24px; border: 0; border-radius: 99px; cursor: pointer; font: 800 15px Inter, system-ui, sans-serif; color: #2a1900; background: linear-gradient(180deg, #ffe48f, #ffc62e 55%, #f2a916); box-shadow: inset 0 1px 0 #fff6d2, 0 8px 18px -10px rgba(150, 95, 0, 0.9); }
+.df-next:disabled { opacity: 0.6; }
+.df-next .material-symbols-outlined { font-size: 20px; }
+.df-root button:focus-visible { outline: 3px solid #2f55ff; outline-offset: 3px; }
+
+/* ---------- New Year pieces standing around the popup ---------- */
+.df-foil { position: absolute; animation: dfFoil 6s ease-in-out infinite; pointer-events: none; }
+.df-around { position: absolute; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4)); animation: dfSway 5.6s ease-in-out infinite; }
+.df-around img { display: block; width: 100%; height: auto; }
+.df-around--star { left: -12px; top: -24px; width: 66px; }
+.df-around--ball { display: none; }
+.df-around--bell { right: -7px; top: calc(var(--ph) - 34px); width: 58px; animation-delay: -2s; }
+.df-around--sun { left: 47%; bottom: -36px; width: 50px; animation-delay: -3.2s; }
+.df-around--hat { left: 50%; top: -32px; width: 44px; margin-left: -22px; animation-delay: -1.2s; }
+
+/* ---------- Computer: picture left, question right ---------- */
+@media (min-width: 768px) {
+  .df-root { padding: clamp(24px, 5.5dvh, 60px) 84px; }
+  .df-wrap { max-width: 980px; height: min(100%, 600px); }
+  .df-card { border-radius: 32px; }
+  .df-photo { right: auto; bottom: 0; width: 42%; height: auto; --df-year: min(22cqh, 11.8cqw); }
+  .df-photo > img, .df-photo > .df-scene--gender { object-position: 50% 60%; }
+  .df-photo > .df-scene--reason { object-position: 82% 55%; }
+  .df-photo .df-year { bottom: 3cqh; }
+  .df-panel { left: 42%; top: 0; padding: 4.2cqh 44px 4cqh; }
+  .df-title { font-size: clamp(27px, 7cqh, 42px); }
+  .df-subtitle { font-size: clamp(14px, 2.9cqh, 17px); }
+  .df-options { margin-top: 4cqh; gap: clamp(9px, 2.2cqh, 14px); }
+  .df-option { min-height: clamp(46px, 13cqh, 80px); padding: 8px 18px; font-size: clamp(14.5px, 2.8cqh, 17px); }
+  .df-fields { margin-top: 3.6cqh; gap: clamp(10px, 2.6cqh, 18px); }
+  .df-input { height: clamp(44px, 9.4cqh, 56px); }
+  .df-around--star { left: -46px; top: -34px; width: 118px; }
+  .df-around--ball { display: block; right: 9%; top: -46px; width: 84px; transform-origin: 50% -60px; animation-name: dfHang; }
+  .df-around--ball::before { content: ''; position: absolute; left: 50%; bottom: 96%; width: 1.5px; height: 100vh; background: rgba(200, 200, 210, 0.6); }
+  .df-around--bell { right: auto; left: -58px; top: auto; bottom: -26px; width: 122px; }
+  .df-around--sun { left: auto; right: -86px; bottom: 15%; width: 124px; }
+  .df-around--hat { left: auto; right: -52px; top: 16%; width: 82px; margin: 0; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .df-root { padding-left: 62px; padding-right: 62px; }
+  .df-panel { padding-left: 28px; padding-right: 28px; }
+}
+/* Small phones: less picture, more room for the question. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .df-wrap { --ph: 23%; }
+  .df-next { padding: 0 18px; }
+}
+@media (min-width: 768px) and (max-height: 560px) {
+  .df-around--sun { width: 96px; right: -66px; }
+  .df-around--ball { width: 58px; top: -30px; right: 14%; }
+  .df-around--star { width: 88px; top: -20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-wrap, .df-body, .df-foil, .df-around { animation: none; }
+  .df-photo > img { transition: none; }
+}

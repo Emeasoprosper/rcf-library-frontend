@@ -33,7 +33,9 @@ import FloatingStudyButton from './components/ui/FloatingStudyButton'
 import AmbientSanta from './components/christmas/AmbientSanta'
 import Snowfall from './components/christmas/Snowfall'
 import ThemeLaunchPopup from './components/christmas/ThemeLaunchPopup'
-import { isChristmasSeason } from './lib/season'
+import AmbientBalloon from './components/newyear/AmbientBalloon'
+import FoilConfetti from './components/newyear/FoilConfetti'
+import { isChristmasSeason, isNewYearSeason } from './lib/season'
 import { useLocation } from 'react-router-dom'
 
 // Pages that stand alone: no header, side navs, notifications or Bro Paul
@@ -43,8 +45,10 @@ const STANDALONE_PATHS = ['/signin', '/splash', '/complete-profile']
 function App() {
   const { pathname } = useLocation()
   const standalone = STANDALONE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  // Christmas season: Santa rides instead of the owl, and snow falls.
+  // Christmas: Santa rides instead of the owl, and snow falls.
+  // New Year: the owl's hot-air balloon, and a little foil confetti.
   const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
 
   return (
     <AppLoader>
@@ -76,8 +80,10 @@ function App() {
             {!standalone && <BroPaulButton />}
             <NowPlayingBar />
             <LeaveSiteDialog />
-            {!standalone && (xmas ? <AmbientSanta /> : <AmbientOwl />)}
+            {!standalone && (xmas ? <AmbientSanta /> : newYear ? <AmbientBalloon /> : <AmbientOwl />)}
             {xmas && <Snowfall />}
+            {newYear && <FoilConfetti />}
+            {newYear && !standalone && <div className="ny-frame" aria-hidden="true" />}
             {!standalone && <ThemeLaunchPopup />}
             {!standalone && <NotificationsModal />}
             <FloatingStudyButton />

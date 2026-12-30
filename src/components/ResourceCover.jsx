@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isNewYearSeason } from "../lib/season";
 
 /*
   Category covers for the RCF MOUAU Digital Library.
@@ -9,6 +10,8 @@ import { useState } from "react";
 
   <ResourceCover src={thumbnailUrl} type="book" category="Computer Science" title="..." />
   <ResourceCover src={thumbnailUrl} type="audio" category="Sermons" title="..." />
+
+  In the New Year days the same names are read from public/newyear/covers/.
 
   The real thumbnail shows first. If it is missing or fails to load,
   the cover for that category shows instead.
@@ -37,6 +40,9 @@ const AUDIO_COVERS = [
   ["lecture", /\b(lectures?|class(es)?|tutorials?|courses?|academics?|lessons?|study|exams?|past questions?|notes)\b/],
 ];
 
+// New Year covers with a dark background need a white title; the rest are light.
+const NEW_YEAR_WHITE_TITLE = /\/newyear\/covers\/(books\/(past-questions|computing|business|faith)|audio\/(sermon|lecture))\.webp$/;
+
 /* category can be one name or a list of names */
 // eslint-disable-next-line react-refresh/only-export-components -- small helper, kept beside the cover it picks
 export function getCategoryCover(type, category) {
@@ -44,11 +50,12 @@ export function getCategoryCover(type, category) {
   const isAudio = type === "audio";
   const covers = isAudio ? AUDIO_COVERS : BOOK_COVERS;
   const folder = isAudio ? "audio" : "books";
+  const root = isNewYearSeason() ? "/newyear/covers" : "/covers";
 
   for (const [name, words] of covers) {
-    if (words.test(text)) return `/covers/${folder}/${name}.webp`;
+    if (words.test(text)) return `${root}/${folder}/${name}.webp`;
   }
-  return isAudio ? "/covers/audio/audio.webp" : "/covers/books/general.webp";
+  return isAudio ? `${root}/audio/audio.webp` : `${root}/books/general.webp`;
 }
 
 // The server marks cover cards it drew itself (no real preview) with
@@ -81,8 +88,14 @@ export default function ResourceCover({ src, type = "book", category, title, cla
   // title is written along the top (see .rc-title in index.css; hidden on
   // very small thumbnails where it can't be read).
   if (!useFallback || !title) return img;
+  const ink = NEW_YEAR_WHITE_TITLE.test(picture) ? "" : "rc-cover--ink";
   return (
-    <div className={`rc-cover ${className || ""}`}>
+    <div
+      className={`rc-cover ${ink} ${className || ""}`}
+      // Square slot: the top of a book cover is cut off, so its title would
+      // land on the picture (newyear.css hides it there).
+      ref={(el) => { if (el) el.dataset.short = String(type !== "audio" && el.clientHeight < el.clientWidth * 1.2); }}
+    >
       {img}
       <div className="rc-scrim" aria-hidden="true" />
       <p className="rc-title" aria-hidden="true">{title}</p>

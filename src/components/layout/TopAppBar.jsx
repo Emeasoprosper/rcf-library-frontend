@@ -7,7 +7,8 @@ import OnlinePill from './OnlinePill'
 import ThemeToggle from '../ui/ThemeToggle'
 import FitLine from '../ui/FitLine'
 import ChristmasLights from '../christmas/ChristmasLights'
-import { isChristmasSeason } from '../../lib/season'
+import NewYearRing from '../newyear/NewYearRing'
+import { isChristmasSeason, isNewYearSeason } from '../../lib/season'
 
 // titleRef: optional ref forwarded to the <h1> so a page can measure its
 // real on-screen position (used by CollectionPage.jsx to land a moving
@@ -21,6 +22,7 @@ import { isChristmasSeason } from '../../lib/season'
 function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, activeTab, onTabChange, titleClassName }) {
   const hidden = useScrollDirection()
   const xmas = isChristmasSeason()
+  const newYear = isNewYearSeason()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { ambient } = useHeaderAmbient()
@@ -66,8 +68,9 @@ function TopAppBar({ title, rightIcons, showBack = false, titleRef, tabs, active
               <span className={`material-symbols-outlined ${ambient ? 'text-current' : 'text-on-surface'}`}>arrow_back</span>
             </button>
           ) : (
-            <span className={`relative flex-none ${xmas ? 'mx-1' : ''}`}>
+            <span className={`relative flex-none ${xmas || newYear ? 'mx-1' : ''}`}>
               {xmas && <ChristmasLights size={36} />}
+              {newYear && <NewYearRing />}
               <button
                 onClick={() => navigate('/profile')}
                 className="relative block w-9 h-9 rounded-full bg-surface-container-highest border border-outline overflow-hidden"

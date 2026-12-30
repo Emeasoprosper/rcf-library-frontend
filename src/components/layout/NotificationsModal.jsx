@@ -4,6 +4,8 @@
 // center column. Mirrors the audio/video rule: desktop never shows the
 // full mobile page, always the popup version.
 import { useNotificationsModal } from '../../contexts/NotificationsModalContext'
+import NewYearBell from '../newyear/NewYearBell'
+import { isNewYearSeason } from '../../lib/season'
 import { NotificationsContent } from '../../pages/Notifications'
 
 function NotificationsModal() {
@@ -17,7 +19,10 @@ function NotificationsModal() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-outline flex-none">
-          <h2 className="font-headline-md text-headline-md font-display text-on-surface">Notifications</h2>
+          <h2 className="font-headline-md text-headline-md font-display text-on-surface flex items-center gap-2.5">
+            {isNewYearSeason() && <NewYearBell size={34} />}
+            Notifications
+          </h2>
           <button onClick={closeModal} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container-high" aria-label="Close">
             <span className="material-symbols-outlined text-on-surface">close</span>
           </button>
